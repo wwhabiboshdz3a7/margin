@@ -1,0 +1,44 @@
+# Construit l'appli bureau (Windows .exe et Mac .dmg) à chaque changement
+# dans apps/hub/. Les fichiers se téléchargent dans l'onglet Actions,
+# section « Artifacts » du run.
+name: Appli bureau (Windows + Mac)
+
+on:
+  push:
+    paths: ["apps/hub/**", ".github/workflows/hub-desktop.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact: atelier-windows
+            files: apps/hub/desktop/dist/*.exe
+          - os: macos-latest
+            script: dist:mac
+            artifact: atelier-mac
+            files: apps/hub/desktop/dist/*.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/hub/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/hub/desktop/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false" # pas de certificat de signature pour l'instant
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
