@@ -21,4 +21,4 @@ docs/      documents internes de l'agence
 clients/   un dossier par client : clients/<nom-client>/<projet>/
 ```
 
-L'ancienne application « Margin » est archivée dans la branche `archive/margin-app` et le tag `archive/margin-app-v1`.
+L’ancienne application « Margin » reste dans l’historique Git : dernier commit `fab44bc` (« Add demo and hosted links »). Pour la récupérer : `git checkout fab44bc`.
