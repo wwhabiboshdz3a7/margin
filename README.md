@@ -14,11 +14,18 @@ Dépôt de l'agence d'Ibrahim, Youssef et Amine : documents internes et projets 
 | [04 — Étude de marché Europe](docs/04-etude-marche-europe.md) | France, Espagne, Portugal, Italie, Andorre |
 | [05 — Aides publiques](docs/05-aides-publiques.md) | Aides pour l'agence et pour nos clients |
 
+## Outils
+
+| Outil | Contenu |
+|---|---|
+| [apps/prospection](apps/prospection/) | Prospection par email : liste de prospects, note et email personnalisé rédigés par une IA locale (Ollama/Qwen), relecture, puis envoi automatique |
+
 ## Organisation
 
 ```
 docs/      documents internes de l'agence
 clients/   un dossier par client : clients/<nom-client>/<projet>/
+apps/      outils internes de l'agence
 ```
 
 L’ancienne application « Margin » reste dans l’historique Git : dernier commit `fab44bc` (« Add demo and hosted links »). Pour la récupérer : `git checkout fab44bc`.

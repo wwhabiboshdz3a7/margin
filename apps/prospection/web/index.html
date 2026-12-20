@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospection · Agence</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Prospection</h1>
+  <nav>
+    <button data-tab="prospects" class="on">Prospects</button>
+    <button data-tab="trouver">Trouver</button>
+    <button data-tab="envoi">Envoi</button>
+    <button data-tab="reglages">Réglages</button>
+  </nav>
+  <div id="job"></div>
+</header>
+
+<main>
+<!-- PROSPECTS -->
+<section id="tab-prospects" class="tab on">
+  <div class="bar">
+    <select id="f-statut">
+      <option value="">Tous les statuts</option>
+      <option value="nouveau">Nouveaux</option>
+      <option value="pret">À relire</option>
+      <option value="approuve">Approuvés</option>
+      <option value="envoye">Envoyés</option>
+      <option value="relance">Relancés</option>
+      <option value="repondu">Ont répondu</option>
+      <option value="desinscrit">Désinscrits</option>
+      <option value="rejete">Rejetés</option>
+      <option value="erreur">Erreurs</option>
+    </select>
+    <select id="f-pays"><option value="">Tous les pays</option></select>
+    <input id="f-texte" placeholder="Chercher…">
+    <span class="grow"></span>
+    <span id="sel-info" class="muted"></span>
+    <button data-act="preparer" title="Lit leur site, trouve l'email, puis l'IA note et rédige">Préparer avec l'IA</button>
+    <button data-act="approuver" class="ok">Approuver</button>
+    <button data-act="rejeter">Rejeter</button>
+    <button data-act="remettre">Remettre à relire</button>
+    <button data-act="supprimer" class="danger">Supprimer</button>
+  </div>
+  <div class="split">
+    <div class="list">
+      <table>
+        <thead><tr><th><input type="checkbox" id="sel-all"></th><th>Score</th><th>Entreprise</th><th>Pays</th><th>Contact</th><th>Email</th><th>Statut</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted">Aucun prospect. Commencez par l'onglet <b>Trouver</b>.</p>
+    </div>
+    <aside id="detail" class="hidden">
+      <div class="dhead"><h2 id="d-titre"></h2><button id="d-close" class="ghost">✕</button></div>
+      <div id="d-alerte" class="alerte hidden"></div>
+      <div class="grid2">
+        <label>Entreprise<input id="d-entreprise"></label>
+        <label>Pays<input id="d-pays" maxlength="2"></label>
+        <label>Ville<input id="d-ville"></label>
+        <label>Secteur<input id="d-secteur"></label>
+        <label>Site web<input id="d-site"></label>
+        <label>Score<input id="d-score" type="number" min="0" max="100"></label>
+        <label>Contact<input id="d-contact"></label>
+        <label>Fonction<input id="d-fonction"></label>
+      </div>
+      <label>Email <span id="d-emailetat" class="pill"></span><input id="d-email"></label>
+      <p class="muted small" id="d-source"></p>
+      <div id="d-consent" class="consent hidden">
+        <label class="check"><input type="checkbox" id="d-consentement"> Cette personne a donné son consentement</label>
+        <label>Preuve (où et quand)<input id="d-preuve" placeholder="ex. formulaire du salon X, 12/01/2027"></label>
+      </div>
+      <label>Note de l'IA (pour vous)<textarea id="d-note" rows="3"></textarea></label>
+      <label>Objet<input id="d-objet"></label>
+      <label>Email<textarea id="d-corps" rows="10"></textarea></label>
+      <details><summary>Relance (si pas de réponse)</summary>
+        <label>Objet de la relance<input id="d-robjet"></label>
+        <label>Relance<textarea id="d-rcorps" rows="6"></textarea></label>
+      </details>
+      <p class="muted small">Le pied de page légal (identité, origine des données, désinscription) est ajouté automatiquement à l'envoi.</p>
+      <div class="bar">
+        <button id="d-save">Enregistrer</button>
+        <button id="d-redo" title="Relire le site et réécrire avec l'IA">Réécrire avec l'IA</button>
+        <span class="grow"></span>
+        <button id="d-approve" class="ok">Enregistrer et approuver</button>
+      </div>
+      <div class="bar">
+        <button id="d-desinscrire" class="ghost small">Marquer désinscrit</button>
+        <button id="d-repondu" class="ghost small">Marquer « a répondu »</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- TROUVER -->
+<section id="tab-trouver" class="tab">
+  <div class="cards">
+    <form class="card" id="form-fr">
+      <h2>France : grandes entreprises</h2>
+      <p class="muted">Annuaire officiel des entreprises (INSEE), gratuit. Donne la taille, le secteur et souvent le dirigeant. Le site web et l'email sont cherchés ensuite par « Préparer avec l'IA ».</p>
+      <label>Départements (séparés par des virgules)<input name="deps" value="31"></label>
+      <p class="muted small">Toulouse 31 · Nouvelle-Aquitaine : 16, 17, 19, 23, 24, 33, 40, 47, 64, 79, 86, 87 · Occitanie : 09, 11, 12, 30, 32, 34, 46, 48, 65, 66, 81, 82</p>
+      <fieldset><legend>Taille</legend>
+        <label class="check"><input type="checkbox" name="cat" value="GE" checked> Grandes entreprises (GE)</label>
+        <label class="check"><input type="checkbox" name="cat" value="ETI" checked> Entreprises de taille intermédiaire (ETI)</label>
+        <label class="check"><input type="checkbox" name="cat" value="PME"> PME</label>
+      </fieldset>
+      <label>Secteur
+        <select name="section">
+          <option value="">Tous</option>
+          <option value="C">Industrie</option>
+          <option value="F">Construction</option>
+          <option value="G">Commerce</option>
+          <option value="H">Transport, logistique</option>
+          <option value="J">Information, communication</option>
+          <option value="K">Finance, assurance</option>
+          <option value="L">Immobilier</option>
+          <option value="M">Conseil, ingénierie, juridique</option>
+          <option value="N">Services aux entreprises</option>
+          <option value="Q">Santé</option>
+          <option value="D">Énergie</option>
+        </select></label>
+      <label>Mot-clé (facultatif)<input name="motcle" placeholder="ex. aéronautique"></label>
+      <label>Pages de 25 résultats par département<input name="pages" type="number" value="2" min="1" max="20"></label>
+      <button type="submit">Chercher</button>
+    </form>
+
+    <form class="card" id="form-osm">
+      <h2>Espagne, Italie, Portugal…</h2>
+      <p class="muted">Entreprises d'une ville avec un site web, d'après OpenStreetMap (gratuit). Pas de filtre de taille : à trier avec le score de l'IA.</p>
+      <label>Ville (nom local)<input name="ville" placeholder="ex. Barcelona, Milano, Porto, Bilbao"></label>
+      <label>Pays<select name="pays"><option>ES</option><option>IT</option><option>PT</option><option>FR</option><option>AD</option><option>BE</option></select></label>
+      <label>Maximum<input name="max" type="number" value="150" min="10" max="500"></label>
+      <button type="submit">Chercher</button>
+      <p class="alerte">En Espagne et en Italie, un email commercial demande le consentement préalable de la personne, même entre entreprises. L'outil bloque l'envoi vers ces pays tant que le consentement n'est pas noté.</p>
+    </form>
+
+    <form class="card" id="form-csv">
+      <h2>Importer un fichier</h2>
+      <p class="muted">CSV (Excel : Enregistrer sous &gt; CSV). En-têtes reconnus : entreprise, pays, ville, secteur, site, contact, fonction, email, consentement, preuve.</p>
+      <input type="file" name="fichier" accept=".csv,text/csv">
+      <label>Pays par défaut<select name="pays"><option>FR</option><option>ES</option><option>IT</option><option>PT</option></select></label>
+      <button type="submit">Importer</button>
+    </form>
+  </div>
+</section>
+
+<!-- ENVOI -->
+<section id="tab-envoi" class="tab">
+  <div class="cards">
+    <div class="card">
+      <h2>Envoi automatique</h2>
+      <p id="envoi-resume"></p>
+      <p id="envoi-etat" class="big"></p>
+      <div class="bar">
+        <button id="btn-lancer" class="ok big">Lancer l'envoi</button>
+        <button id="btn-arreter" class="danger">Arrêter</button>
+      </div>
+      <p class="muted small">Les emails approuvés partent un par un, espacés de quelques minutes, du lundi au vendredi aux heures de bureau du pays, dans la limite du jour. La boîte est relue toutes les 15 minutes : une réponse arrête la relance, un « STOP » désinscrit. Laisser l'outil ouvert pendant l'envoi.</p>
+    </div>
+    <div class="card">
+      <h2>Règles par pays</h2>
+      <ul id="regles"></ul>
+      <p class="muted small">Résumé à titre indicatif, pas un avis juridique.</p>
+    </div>
+  </div>
+  <h2>Journal</h2>
+  <ul id="journal" class="journal"></ul>
+</section>
+
+<!-- REGLAGES -->
+<section id="tab-reglages" class="tab">
+  <form id="form-cfg" class="cards">
+    <div class="card">
+      <h2>L'agence</h2>
+      <label>Nom de l'agence<input name="nom_agence"></label>
+      <label>Qui signe (prénom nom)<input name="expediteur"></label>
+      <label>Adresse postale (obligatoire dans chaque email)<input name="adresse"></label>
+      <label>Signature<textarea name="signature" rows="3" placeholder="Youssef …&#10;Agence …&#10;06 …"></textarea></label>
+      <label>Ce que vous vendez (l'IA s'en sert pour noter et écrire)<textarea name="offre" rows="5"></textarea></label>
+    </div>
+    <div class="card">
+      <h2>Boîte d'envoi</h2>
+      <p class="muted small">Une boîte sur un domaine secondaire (ex. contact@agence-xyz.fr), pas votre domaine principal. N'importe quel fournisseur avec SMTP : Google Workspace, Microsoft 365, Zoho, OVH, Infomaniak, IONOS…</p>
+      <label>Adresse d'envoi<input name="de" type="email"></label>
+      <div class="grid2">
+        <label>Serveur SMTP<input name="smtp_hote" placeholder="smtp.gmail.com"></label>
+        <label>Port<input name="smtp_port" type="number"></label>
+        <label>Identifiant<input name="smtp_util"></label>
+        <label>Mot de passe (d'application)<input name="smtp_mdp" type="password" autocomplete="new-password"></label>
+        <label>Serveur IMAP (réponses)<input name="imap_hote" placeholder="imap.gmail.com"></label>
+        <label>Port IMAP<input name="imap_port" type="number"></label>
+      </div>
+      <div class="bar">
+        <button type="button" data-test="smtp">Tester SMTP</button>
+        <button type="button" data-test="email">M'envoyer un test</button>
+        <button type="button" data-test="imap">Lire les réponses</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Rythme</h2>
+      <div class="grid2">
+        <label>Emails par jour (max)<input name="limite_jour" type="number" min="1"></label>
+        <label>Pause entre deux emails (secondes)<input name="delai_sec" type="number" min="30"></label>
+        <label>Heure de début<input name="heure_debut" type="number" min="0" max="23"></label>
+        <label>Heure de fin<input name="heure_fin" type="number" min="1" max="24"></label>
+        <label>Relance après (jours, 0 = aucune)<input name="jours_relance" type="number" min="0"></label>
+        <label>Pays où le consentement est exigé<input name="pays_consentement" placeholder="ES, IT"></label>
+      </div>
+      <p class="muted small">Boîte neuve : commencer à 10 à 20 par jour pendant 2 à 3 semaines (avec un service de préchauffage), puis monter à 30 à 50.</p>
+    </div>
+    <div class="card">
+      <h2>IA locale (Ollama)</h2>
+      <label>Adresse d'Ollama<input name="ollama_url"></label>
+      <label>Modèle<input name="modele" placeholder="agence, qwen3.5:9b, qwen3.8:27b…"></label>
+      <p class="muted small">« agence » est le modèle créé par l'assistant Qwen de Youssef. Sinon, le nom d'un modèle installé (commande <code>ollama list</code>).</p>
+      <button type="button" data-test="ollama">Tester l'IA</button>
+    </div>
+    <div class="savebar"><button type="submit" class="ok">Enregistrer les réglages</button> <a href="/api/export.csv">Exporter les prospects (CSV)</a></div>
+  </form>
+</section>
+</main>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
