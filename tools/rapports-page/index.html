@@ -48,23 +48,37 @@ th{font-weight:800}
 </header>
 <div class="wrap">
   <nav id="nav" aria-label="Rapports"></nav>
-  <main><article id="doc"><p>Chargement…</p></article>
+  <main><article id="doc"><p>Chargement des rapports depuis GitHub…</p></article>
     <div class="tools"><button id="copy" type="button">Copier le texte du rapport</button></div>
   </main>
 </div>
-<script id="data" type="application/json">__DATA__</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
 {
-  const R = JSON.parse(document.getElementById('data').textContent);
+  // lit docs/ en direct sur GitHub : ce qui est poussé apparaît au prochain chargement
+  const REPO = 'wwhabiboshdz3a7/margin';
+  const API = `https://api.github.com/repos/${REPO}/contents/docs`;
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const title = r => r.md.split('\n')[0].replace(/^#+\s*/, '');
   const nav = document.getElementById('nav'), doc = document.getElementById('doc');
+  let R = [];
+  const load = async () => {
+    try {
+      const list = (await (await fetch(API)).json()).filter(f => f.name.endsWith('.md')).sort((a, b) => a.name.localeCompare(b.name));
+      R = await Promise.all(list.map(async (f, i) => ({ id: 'rapport-' + (i + 1), file: f.name, md: await (await fetch(f.download_url)).text() })));
+    } catch { doc.innerHTML = '<p>Impossible de lire les rapports sur GitHub pour le moment. Réessaie dans une minute.</p>'; return; }
+    if (!R.length) { doc.innerHTML = '<p>Aucun rapport pour l\'instant.</p>'; return; }
+    render();
+  };
+  const render = () => {
   nav.innerHTML = R.map((r, i) => `<a href="#${r.id}" data-id="${r.id}"><b>${i + 1}</b><span>${esc(title(r))}</span></a>`).join('');
   // les liens entre rapports (ex. 02-canaux-acquisition.md) restent dans la page
-  const byFile = Object.fromEntries(R.map(r => [r.file, r.id]));
+  show();
+  };
   const show = () => {
+    if (!R.length) return;
+    const byFile = Object.fromEntries(R.map(r => [r.file, r.id]));
     const r = R.find(x => '#' + x.id === location.hash) || R[0];
     doc.innerHTML = DOMPurify.sanitize(marked.parse(r.md));
     doc.querySelectorAll('a[href]').forEach(a => { const f = a.getAttribute('href'); if (byFile[f]) a.href = '#' + byFile[f]; });
@@ -74,7 +88,7 @@ th{font-weight:800}
     scrollTo(0, 0);
   };
   addEventListener('hashchange', show);
-  show();
+  load();
   document.getElementById('copy').addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(doc.innerText); e.target.textContent = 'Copié'; }
     catch { e.target.textContent = 'Copie impossible ici'; }
