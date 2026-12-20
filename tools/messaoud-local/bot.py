@@ -97,14 +97,20 @@ def retrieve(question, limit=7000):
     return "\n\n".join(picked)
 
 
+MEMORY = PRIVATE / "memoire-projet.md"   # mémoire du projet, lue à chaque réponse
+
+
 def ask_model(person, question):
     name, role = person
-    context = retrieve(question)
+    memory = MEMORY.read_text() if MEMORY.exists() else ""
+    if len(memory) > 6000:  # garde le socle du début et les dernières notes
+        memory = memory[:3000] + "\n…\n" + memory[-3000:]
+    context = retrieve(question, limit=4500)
     r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
         "model": MODEL, "stream": False, "keep_alive": "4h", "options": {"num_ctx": 8192},
         "messages": [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": f"Extraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
+            {"role": "user", "content": f"Mémoire du projet (prioritaire sur les rapports) :\n{memory}\n\nExtraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
         ]})
     r.raise_for_status()
     return r.json()["message"]["content"].strip()[:1900]
@@ -167,6 +173,12 @@ async def on_message(msg):
             await msg.reply("Salam ! Je ne te connais pas encore : demande à Ibrahim de t'ajouter.")
         return
     text = re.sub(rf"<@!?\d+>|@?{BOT_NAME}\b", "", msg.content, flags=re.I).strip(" ,:")
+    note = re.match(r"retiens\s*:?\s*(.+)", text, re.I | re.S)
+    if note and user == IBRAHIM:
+        with MEMORY.open("a") as f:
+            f.write(f"- {note.group(1).strip()}\n")
+        await msg.reply("C'est noté, inshallah je m'en souviendrai à chaque réponse.")
+        return
 
     relay = re.match(r"(\w+) te passe le salam", text, re.I)
     if relay and user == IBRAHIM and relay.group(1).lower() in BY_NAME:
