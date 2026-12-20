@@ -9,22 +9,26 @@
   const fontsLoaded = new Set();
   function loadFonts(t) {
     // Polices Google : si hors ligne, l'appli garde les polices du système.
-    const fams = [...new Set([t.title, t.body])].filter((f) => !fontsLoaded.has(f));
-    if (!fams.length) return;
-    fams.forEach((f) => fontsLoaded.add(f));
+    if (fontsLoaded.has(t.id)) return;
+    fontsLoaded.add(t.id);
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?" + fams.map((f) => "family=" + f.replace(/ /g, "+") + ":wght@400;600;700").join("&") + "&display=swap";
+    link.href = "https://fonts.googleapis.com/css2?family=" + t.gf + "&display=swap";
     document.head.append(link);
   }
+  // Règles propres à chaque DA, actives seulement quand elle est choisie.
+  const daCss = document.createElement("style");
+  daCss.textContent = BRAND.themes.filter((t) => t.css)
+    .map((t) => t.css.replace(/(^|\})\s*([^{}]+)\{/g, (m, end, sel) => end + sel.split(",").map((s) => `[data-da="${t.id}"] ${s.trim()}`).join(",") + "{"))
+    .join("\n");
+  document.head.append(daCss);
+
   function applyTheme(id) {
     const t = BRAND.themes.find((x) => x.id === id) || BRAND.themes.find((x) => x.id === BRAND.DEFAULT) || BRAND.themes[0];
-    const st = document.documentElement.style;
-    const vars = { accent: t.accent, ink: t.ink, paper: t.paper, card: t.card, line: t.line, muted: t.muted, side: t.side, "side-ink": t.sideInk };
-    Object.entries(vars).forEach(([k, v]) => st.setProperty("--" + k, v));
-    st.setProperty("--font-title", `"${t.title}"`);
-    st.setProperty("--font-body", `"${t.body}"`);
-    st.colorScheme = t.id === "nervura" ? "dark" : "light";
+    const root = document.documentElement;
+    Object.entries(t.v).forEach(([k, v]) => root.style.setProperty("--" + k, v));
+    root.dataset.da = t.id;
+    root.style.colorScheme = t.dark ? "dark" : "light";
     loadFonts(t);
     document.title = t.name;
     $(".brand-name").textContent = t.name;
@@ -36,20 +40,29 @@
     window.RULES.signature = "L'équipe " + t.name;
     localStorage.setItem(KEY, t.id);
   }
+
+  // Chaque carte est une mini-appli dessinée avec la DA : barre latérale,
+  // titre, bloc, bouton, avec ses vraies formes, traits, ombres et textures.
   function renderThemes() {
-    $("#themes").innerHTML = BRAND.themes.map((t) => `
-      <button class="theme" data-id="${t.id}" style="background:${t.paper};color:${t.ink}">
-        <div class="theme-top" style="background:${t.side};color:${t.sideInk}">
-          ${BRAND.logo(t)}
-          <div class="theme-name" style="font-family:'${t.title}',Georgia,serif">${esc(t.name)}</div>
+    $("#themes").innerHTML = BRAND.themes.map((t) => {
+      const v = t.v;
+      const bg = `background:${v.bg};background-image:${v["bg-img"]};background-size:${v["bg-size"]}`.replace(/"/g, "&quot;");
+      return `
+      <button class="theme" data-id="${t.id}" style="${bg};color:${v.ink};border-radius:${v.r}" aria-label="Habiller l'appli en ${esc(t.name)}">
+        <div class="t-side" style="background:${v.side};color:${v["side-ink"]};border-right:${v["side-line"]}">
+          ${BRAND.logo(t)}<i style="border-radius:${v["r-btn"]}"></i><i style="background:${v["nav-on"]};opacity:1;border-radius:${v["r-btn"]}"></i><i style="border-radius:${v["r-btn"]}"></i>
         </div>
-        <div class="theme-body" style="font-family:'${t.body}',system-ui,sans-serif">
-          <div>${esc(t.tagline)}</div>
-          <div class="theme-sw">${[t.paper, t.ink, t.side, t.accent].map((c) => `<i style="background:${c}" title="${c}"></i>`).join("")}</div>
-          <div class="theme-fonts">${esc(t.title)}${t.title !== t.body ? " · " + esc(t.body) : ""}</div>
-          ${t.id === "atelier" ? `<span class="theme-badge" style="background:${t.line}">Provisoire</span>` : ""}
+        <div class="t-main" style="font-family:'${t.body}',system-ui,sans-serif">
+          <div class="theme-name" style="font-family:'${t.title}',Georgia,serif;font-weight:${v.tw};text-transform:${v.tt};letter-spacing:${v.tls}${t.id === "cobalto" ? ";font-style:italic" : ""}">${esc(t.name)}</div>
+          <div class="t-card" style="background:${v.card};border:${v.bw} solid ${v.line};border-radius:${v.r};box-shadow:${v.shadow}">${esc(t.idea)}</div>
+          <div class="t-row">
+            <span class="t-btn" style="background:${v.btn};color:${v["btn-ink"]};border-radius:${v["r-btn"]}">Envoyer</span>
+            <span class="t-btn" style="background:${v.accent};color:${v["accent-ink"]};border-radius:${v["r-btn"]}">Accent</span>
+          </div>
+          <div class="t-fonts">${esc(t.title)}${t.title !== t.body ? " · " + esc(t.body) : ""}</div>
         </div>
-      </button>`).join("");
+      </button>`;
+    }).join("");
     BRAND.themes.forEach((t) => loadFonts(t));
     $("#themes").addEventListener("click", (e) => {
       const card = e.target.closest(".theme");
