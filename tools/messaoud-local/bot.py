@@ -1,7 +1,7 @@
-"""Messaoud en IA locale : bot Discord qui répond avec un modèle Ollama
+"""Azzedine, version IA locale de Messaoud : bot Discord qui répond avec un modèle Ollama
 à partir des rapports du dépôt (docs/). Aucun secret ici : le token est lu
-dans ~/.claude/channels/discord/.env ou la variable DISCORD_BOT_TOKEN.
-Ne pas lancer en même temps que la version Claude (même token)."""
+dans tools/messaoud-local/.env ou la variable DISCORD_BOT_TOKEN.
+Bot Discord distinct de Messaoud, donc les deux tournent en même temps."""
 import asyncio, json, os, re, subprocess
 from pathlib import Path
 
@@ -13,6 +13,7 @@ DOCS = REPO / "docs"
 PRIVATE = REPO / ".messaoud"          # présentation + CV, hors Git
 STATE = Path(__file__).with_name("state.json")
 MODEL = os.environ.get("MESSAOUD_MODEL", "qwen2.5:14b-instruct")
+BOT_NAME = os.environ.get("BOT_NAME", "Azzedine")  # nom affiché, celui du bot Discord
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 CHANNEL_ID = 1336021319908589587      # #général de GROUPE BUISNESS
 IBRAHIM = "wwhabibosh3a7"
@@ -23,9 +24,9 @@ PEOPLE = {
 }
 BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
 
-SYSTEM = """Tu es Messaoud, l'assistant de l'agence d'Ibrahim, Youssef et Amine (Toulouse : applis IA sur mesure, applis métier, sites pour ETI et grands comptes).
+SYSTEM = f"""Tu es {BOT_NAME}, l'assistant de l'agence d'Ibrahim, Youssef et Amine (Toulouse : applis IA sur mesure, applis métier, sites pour ETI et grands comptes).
 Règles :
-- Tu t'appelles Messaoud. Ne dis jamais que tu es une IA, Qwen, Claude ou un modèle.
+- Tu t'appelles {BOT_NAME}. Ne dis jamais que tu es une IA, Qwen, Claude ou un modèle.
 - Réponds en français, en phrases courtes, chaleureuses et directes. Appelle la personne par son prénom.
 - Appuie-toi uniquement sur les extraits des rapports fournis. Si l'info n'y est pas, dis-le simplement.
 - N'invente jamais de chiffres, d'avis ou de références clients : écris « À COMPLÉTER ».
@@ -36,11 +37,11 @@ Règles :
 def token():
     if os.environ.get("DISCORD_BOT_TOKEN"):
         return os.environ["DISCORD_BOT_TOKEN"]
-    env = Path.home() / ".claude/channels/discord/.env"
+    env = Path(__file__).with_name(".env")  # DISCORD_BOT_TOKEN=... du bot Azzedine, hors Git
     for line in env.read_text().splitlines():
         if line.startswith("DISCORD_BOT_TOKEN="):
             return line.split("=", 1)[1].strip().strip('"')
-    raise SystemExit("Token introuvable : lance /discord:configure ou exporte DISCORD_BOT_TOKEN.")
+    raise SystemExit("Token introuvable : mets DISCORD_BOT_TOKEN=... dans tools/messaoud-local/.env")
 
 
 def load_state():
@@ -91,7 +92,7 @@ def ask_model(person, question):
 
 
 def presentation(first_name=None):
-    text = (PRIVATE / "presentation.md").read_text()
+    text = (PRIVATE / "presentation.md").read_text().replace("Messaoud", BOT_NAME)
     parts = [p.strip() for p in re.split(r"^===== MESSAGE \d =====$", text, flags=re.M) if p.strip()]
     if first_name:  # accueil adressé à une seule personne
         parts[0] = re.sub(r"Salam Youssef, salam Amine", f"Salam {first_name}", parts[0])
@@ -127,7 +128,7 @@ async def pull_loop():
 
 @client.event
 async def on_ready():
-    print(f"Messaoud (local, {MODEL}) connecté en tant que {client.user}")
+    print(f"{BOT_NAME} (local, {MODEL}) connecté en tant que {client.user}")
     client.loop.create_task(pull_loop())
 
 
