@@ -82,7 +82,7 @@ def ask_model(person, question):
     name, role = person
     context = retrieve(question)
     r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
-        "model": MODEL, "stream": False, "options": {"num_ctx": 8192},
+        "model": MODEL, "stream": False, "keep_alive": "4h", "options": {"num_ctx": 8192},
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": f"Extraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
@@ -130,6 +130,8 @@ async def pull_loop():
 async def on_ready():
     print(f"{BOT_NAME} (local, {MODEL}) connecté en tant que {client.user}")
     client.loop.create_task(pull_loop())
+    # précharge le modèle pour que la 1re réponse ne paie pas le chargement
+    await asyncio.to_thread(requests.post, f"{OLLAMA}/api/generate", json={"model": MODEL, "keep_alive": "4h"}, timeout=300)
 
 
 @client.event
@@ -138,12 +140,14 @@ async def on_message(msg):
         return
     user = msg.author.name
     in_dm = isinstance(msg.channel, discord.DMChannel)
-    in_channel = msg.channel.id == CHANNEL_ID and client.user in msg.mentions
+    # mention réelle, ou « @Azzedine » tapé sans choisir dans la liste
+    named = re.search(rf"(^|@){BOT_NAME}\b", msg.content, re.I)
+    in_channel = msg.channel.id == CHANNEL_ID and (client.user in msg.mentions or named)
     if user not in PEOPLE or not (in_dm or in_channel):
         if in_dm or in_channel:
             await msg.reply("Salam ! Je ne te connais pas encore : demande à Ibrahim de t'ajouter.")
         return
-    text = re.sub(r"<@!?\d+>", "", msg.content).strip()
+    text = re.sub(rf"<@!?\d+>|@?{BOT_NAME}\b", "", msg.content, flags=re.I).strip(" ,:")
 
     relay = re.match(r"(\w+) te passe le salam", text, re.I)
     if relay and user == IBRAHIM and relay.group(1).lower() in BY_NAME:
