@@ -18,8 +18,9 @@ Elle existe en deux formes qui partagent le même code (`web/`) :
 ## Les 10 DA dans l'appli
 
 Le menu **Identité** montre les 10 directions artistiques du rapport
-(`docs/03-directions-artistiques.md`) : Autan, Brique, Guède, Équerre, Socle,
-Méridien, Trois Ponts, Lauze, Halle et Ossature. Un clic habille toute l'appli
+(`docs/03-directions-artistiques.md`), renommées pour l'international :
+Tramontana, Cotto, Cobalto, Squadra, Basalto, Norte, Arco, Ardesia, Officina et Nervura.
+Un clic habille toute l'appli
 avec la DA : nom, accroche, logo, couleurs, polices, icône de l'onglet et signature
 des mails des bots. Le choix est gardé sur l'appareil.
 
@@ -27,7 +28,7 @@ Les polices viennent de Google Fonts : hors ligne, l'appli garde les polices du 
 
 ## Quand la DA sera choisie
 
-1. `web/brand.js` : mettre son id dans `DEFAULT` (par ex. `"meridien"`).
+1. `web/brand.js` : mettre son id dans `DEFAULT` (par ex. `"norte"`).
 2. `web/manifest.webmanifest` : `name` et `short_name`.
 3. `desktop/package.json` : `productName` (deux fois) et `appId`.
 4. Régénérer les icônes PNG (192, 512, et `desktop/build/icon.png` en 1024) à partir du logo de la DA.

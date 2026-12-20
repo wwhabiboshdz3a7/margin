@@ -24,7 +24,7 @@
     Object.entries(vars).forEach(([k, v]) => st.setProperty("--" + k, v));
     st.setProperty("--font-title", `"${t.title}"`);
     st.setProperty("--font-body", `"${t.body}"`);
-    st.colorScheme = t.id === "ossature" ? "dark" : "light";
+    st.colorScheme = t.id === "nervura" ? "dark" : "light";
     loadFonts(t);
     document.title = t.name;
     $(".brand-name").textContent = t.name;
