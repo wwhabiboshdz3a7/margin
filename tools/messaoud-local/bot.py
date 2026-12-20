@@ -22,6 +22,7 @@ PEOPLE = {
     "amine1975": ("Amine", "commercial et prospecteur"),
     "youssef052039": ("Youssef", "responsable design avec l'IA"),
 }
+GUIDE_URL = "https://claude.ai/artifact/DaRBaUmPJPEDNu8tUYV4ck"
 BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
 
 SYSTEM = f"""Tu es {BOT_NAME}, l'assistant de l'agence d'Ibrahim, Youssef et Amine (Toulouse : applis IA sur mesure, applis métier, sites pour ETI et grands comptes).
@@ -161,6 +162,12 @@ async def on_message(msg):
         await send_welcome(msg.channel, PEOPLE[user][0])
         state["welcomed"].append(user)
         save_state(state)
+        return
+    if re.search(r"guide (de )?prospection", text, re.I) and len(text) < 40:
+        await asyncio.to_thread(git_pull)
+        guide = [f for f in (DOCS / "06-guide-prospection.md", DOCS / "06-guide-prospection.html") if f.exists()]
+        await msg.channel.send(f"Voici le guide de prospection, {PEOPLE[user][0]} : " + GUIDE_URL,
+                               files=[discord.File(f) for f in guide])
         return
     if not text:
         return
