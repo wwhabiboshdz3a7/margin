@@ -1,5 +1,5 @@
 // Service worker : met l'appli en cache pour qu'elle marche hors ligne.
-const CACHE = "atelier-v1";
+const CACHE = "atelier-v2";
 const FILES = [
   "./", "./index.html", "./style.css", "./brand.js", "./store.js",
   "./rules.js", "./bots.js", "./app.js", "./manifest.webmanifest",

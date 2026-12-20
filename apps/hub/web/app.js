@@ -4,14 +4,60 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const { esc, sizeOf } = Bots;
 
-  // ── Marque (nom provisoire, voir brand.js)
-  const B = window.BRAND;
-  document.title = B.name;
-  $$("[data-brand]").forEach((el) => (el.textContent = B[el.dataset.brand]));
-  const root = document.documentElement.style;
-  root.setProperty("--accent", B.accent);
-  root.setProperty("--ink", B.ink);
-  root.setProperty("--paper", B.paper);
+  // ── Identité (les 10 DA, voir brand.js)
+  const KEY = "atelier.theme";
+  const fontsLoaded = new Set();
+  function loadFonts(t) {
+    // Polices Google : si hors ligne, l'appli garde les polices du système.
+    const fams = [...new Set([t.title, t.body])].filter((f) => !fontsLoaded.has(f));
+    if (!fams.length) return;
+    fams.forEach((f) => fontsLoaded.add(f));
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?" + fams.map((f) => "family=" + f.replace(/ /g, "+") + ":wght@400;600;700").join("&") + "&display=swap";
+    document.head.append(link);
+  }
+  function applyTheme(id) {
+    const t = BRAND.themes.find((x) => x.id === id) || BRAND.themes.find((x) => x.id === BRAND.DEFAULT) || BRAND.themes[0];
+    const st = document.documentElement.style;
+    const vars = { accent: t.accent, ink: t.ink, paper: t.paper, card: t.card, line: t.line, muted: t.muted, side: t.side, "side-ink": t.sideInk };
+    Object.entries(vars).forEach(([k, v]) => st.setProperty("--" + k, v));
+    st.setProperty("--font-title", `"${t.title}"`);
+    st.setProperty("--font-body", `"${t.body}"`);
+    st.colorScheme = t.id === "ossature" ? "dark" : "light";
+    loadFonts(t);
+    document.title = t.name;
+    $(".brand-name").textContent = t.name;
+    $(".brand-tag").textContent = t.tagline;
+    $("#brand-logo").innerHTML = BRAND.logo(t);
+    $('meta[name="theme-color"]').content = t.side;
+    $('link[rel="icon"]').href = "data:image/svg+xml," + encodeURIComponent(BRAND.icon(t));
+    $$(".theme").forEach((c) => c.classList.toggle("on", c.dataset.id === t.id));
+    window.RULES.signature = "L'équipe " + t.name;
+    localStorage.setItem(KEY, t.id);
+  }
+  function renderThemes() {
+    $("#themes").innerHTML = BRAND.themes.map((t) => `
+      <button class="theme" data-id="${t.id}" style="background:${t.paper};color:${t.ink}">
+        <div class="theme-top" style="background:${t.side};color:${t.sideInk}">
+          ${BRAND.logo(t)}
+          <div class="theme-name" style="font-family:'${t.title}',Georgia,serif">${esc(t.name)}</div>
+        </div>
+        <div class="theme-body" style="font-family:'${t.body}',system-ui,sans-serif">
+          <div>${esc(t.tagline)}</div>
+          <div class="theme-sw">${[t.paper, t.ink, t.side, t.accent].map((c) => `<i style="background:${c}" title="${c}"></i>`).join("")}</div>
+          <div class="theme-fonts">${esc(t.title)}${t.title !== t.body ? " · " + esc(t.body) : ""}</div>
+          ${t.id === "atelier" ? `<span class="theme-badge" style="background:${t.line}">Provisoire</span>` : ""}
+        </div>
+      </button>`).join("");
+    BRAND.themes.forEach((t) => loadFonts(t));
+    $("#themes").addEventListener("click", (e) => {
+      const card = e.target.closest(".theme");
+      if (card) applyTheme(card.dataset.id);
+    });
+  }
+  renderThemes();
+  applyTheme(localStorage.getItem(KEY) || BRAND.DEFAULT);
 
   // ── Navigation
   function show(view) {

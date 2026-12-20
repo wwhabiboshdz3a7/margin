@@ -5,7 +5,7 @@ et pour travailler avec deux **bots assistants à règles** (pas d'IA) :
 
 - **Messaoud** : devis estimatifs, relances J+3 / J+7 / J+14, mails de prospection
   en français, espagnol, italien et portugais, réponses aux objections.
-- **Asdin** : recherche de fichiers, fichiers par client, résumé, doublons,
+- **Azzedine** : recherche de fichiers, fichiers par client, résumé, doublons,
   création de client, checklists (vente, lancement, livraison, appel découverte).
 
 Elle existe en deux formes qui partagent le même code (`web/`) :
@@ -15,12 +15,22 @@ Elle existe en deux formes qui partagent le même code (`web/`) :
 | PWA (navigateur, téléphone) | `web/` | Servir le dossier en HTTPS, puis « Installer l'appli » |
 | Bureau Windows (.exe) et Mac (.dmg) | `desktop/` | Construits par GitHub Actions (voir plus bas) |
 
-## Changer le nom quand la DA sera choisie
+## Les 10 DA dans l'appli
 
-1. `web/brand.js` : nom, accroche, couleurs.
+Le menu **Identité** montre les 10 directions artistiques du rapport
+(`docs/03-directions-artistiques.md`) : Autan, Brique, Guède, Équerre, Socle,
+Méridien, Trois Ponts, Lauze, Halle et Ossature. Un clic habille toute l'appli
+avec la DA : nom, accroche, logo, couleurs, polices, icône de l'onglet et signature
+des mails des bots. Le choix est gardé sur l'appareil.
+
+Les polices viennent de Google Fonts : hors ligne, l'appli garde les polices du système.
+
+## Quand la DA sera choisie
+
+1. `web/brand.js` : mettre son id dans `DEFAULT` (par ex. `"meridien"`).
 2. `web/manifest.webmanifest` : `name` et `short_name`.
 3. `desktop/package.json` : `productName` (deux fois) et `appId`.
-4. `web/icons/icon.svg` puis régénérer les PNG (192, 512, et `desktop/build/icon.png` en 1024).
+4. Régénérer les icônes PNG (192, 512, et `desktop/build/icon.png` en 1024) à partir du logo de la DA.
 
 ## Changer ce que disent les bots
 
@@ -55,8 +65,8 @@ a sa propre base.
 ## Hypothèses de cette première version (à valider)
 
 - Nom provisoire « Atelier » en attendant la DA.
-- Les deux bots sont Messaoud (commercial) et Asdin (organisation), d'après
-  « Messaoud et Asdin sont mes agents spécialisés dans l'assistance ».
+- Les deux bots sont Messaoud (commercial) et Azzedine (organisation), d'après
+  « Messaoud et Azzedine sont mes agents spécialisés dans l'assistance ».
 - Grille tarifaire de départ : TJM 550 € HT, fourchettes de jours dans `rules.js`.
   À caler avec vos vrais prix.
 - Pas de synchronisation entre vous trois pour l'instant (voir « Données »).

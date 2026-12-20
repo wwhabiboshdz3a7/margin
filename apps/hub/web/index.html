@@ -15,7 +15,7 @@
   <div class="app">
     <aside class="side">
       <div class="brand">
-        <img src="icons/icon.svg" alt="" width="36" height="36">
+        <span id="brand-logo" class="brand-logo"></span>
         <div>
           <div class="brand-name" data-brand="name">Atelier</div>
           <div class="brand-tag" data-brand="tagline"></div>
@@ -24,7 +24,8 @@
       <nav>
         <button class="nav on" data-view="files"><span class="dot"></span>Fichiers</button>
         <button class="nav" data-view="bot-messaoud"><span class="dot"></span>Messaoud<small>Devis et prospection</small></button>
-        <button class="nav" data-view="bot-asdin"><span class="dot"></span>Asdin<small>Fichiers et organisation</small></button>
+        <button class="nav" data-view="bot-azzedine"><span class="dot"></span>Azzedine<small>Fichiers et organisation</small></button>
+        <button class="nav" data-view="identity"><span class="dot"></span>Identité<small>Essayer les 10 DA</small></button>
       </nav>
       <div class="side-foot">
         <button id="install" class="ghost" hidden>Installer l'appli</button>
@@ -72,9 +73,17 @@
         <p id="empty" class="empty muted">Aucun fichier pour l'instant.</p>
       </section>
 
+      <!-- IDENTITÉ : les 10 DA -->
+      <section id="view-identity" class="view">
+        <header class="bar">
+          <div><h1>Identité</h1><p class="muted">Les 10 directions artistiques du rapport. Clique sur une carte pour habiller l'appli avec.</p></div>
+        </header>
+        <div id="themes" class="themes"></div>
+      </section>
+
       <!-- BOTS -->
       <section id="view-bot-messaoud" class="view chat" data-bot="messaoud"></section>
-      <section id="view-bot-asdin" class="view chat" data-bot="asdin"></section>
+      <section id="view-bot-azzedine" class="view chat" data-bot="azzedine"></section>
     </main>
   </div>
 

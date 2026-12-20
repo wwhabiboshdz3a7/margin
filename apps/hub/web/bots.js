@@ -179,15 +179,15 @@ window.Bots = (() => {
     },
   };
 
-  // ───────────── Asdin : fichiers et organisation ─────────────
-  const asdin = {
-    id: "asdin",
-    name: "Asdin",
+  // ───────────── Azzedine : fichiers et organisation ─────────────
+  const azzedine = {
+    id: "azzedine",
+    name: "Azzedine",
     role: "Fichiers, clients et checklists",
     flow: null,
     greet() {
       return {
-        text: "Salut, c'est Asdin. Je retrouve les fichiers, je range les clients et je sors les checklists. Que veux-tu faire ?",
+        text: "Salut, c'est Azzedine. Je retrouve les fichiers, je range les clients et je sors les checklists. Que veux-tu faire ?",
         chips: ["Résumé", "Chercher un fichier", "Fichiers d'un client", "Nouveau client", "Checklists"],
       };
     },
@@ -288,5 +288,5 @@ window.Bots = (() => {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  return { list: [messaoud, asdin], esc, sizeOf };
+  return { list: [messaoud, azzedine], esc, sizeOf };
 })();
