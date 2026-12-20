@@ -83,6 +83,7 @@ ul.check { list-style: none; padding: 0; margin: 6px 0 0; }
 ul.check li { padding: 3px 0; }
 ul.check input { accent-color: var(--accent); }
 table.quote { border-collapse: collapse; margin-top: 8px; font-size: .92rem; display: block; overflow-x: auto; }
+.quote td:not(:first-child) { white-space: nowrap; }
 .quote th, .quote td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 .quote tfoot td { font-weight: 700; border-bottom: none; border-top: var(--bw) solid var(--ink); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 0; }
@@ -125,3 +126,7 @@ table.quote { border-collapse: collapse; margin-top: 8px; font-size: .92rem; dis
   .bar-right select { max-width: 45%; }
   .chat.on { height: calc(100vh - 110px); }
 }
+
+/* Curseur clignotant des DA terminal */
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .brand-name::after { animation: none !important; } }
