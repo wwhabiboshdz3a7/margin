@@ -1,0 +1,173 @@
+"""Messaoud en IA locale : bot Discord qui répond avec un modèle Ollama
+à partir des rapports du dépôt (docs/). Aucun secret ici : le token est lu
+dans ~/.claude/channels/discord/.env ou la variable DISCORD_BOT_TOKEN.
+Ne pas lancer en même temps que la version Claude (même token)."""
+import asyncio, json, os, re, subprocess
+from pathlib import Path
+
+import discord
+import requests
+
+REPO = Path(__file__).resolve().parents[2]
+DOCS = REPO / "docs"
+PRIVATE = REPO / ".messaoud"          # présentation + CV, hors Git
+STATE = Path(__file__).with_name("state.json")
+MODEL = os.environ.get("MESSAOUD_MODEL", "qwen2.5:14b-instruct")
+OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+CHANNEL_ID = 1336021319908589587      # #général de GROUPE BUISNESS
+IBRAHIM = "wwhabibosh3a7"
+PEOPLE = {
+    "wwhabibosh3a7": ("Ibrahim", "développeur et fondateur"),
+    "amine1975": ("Amine", "commercial et prospecteur"),
+    "youssef052039": ("Youssef", "responsable design avec l'IA"),
+}
+BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
+
+SYSTEM = """Tu es Messaoud, l'assistant de l'agence d'Ibrahim, Youssef et Amine (Toulouse : applis IA sur mesure, applis métier, sites pour ETI et grands comptes).
+Règles :
+- Tu t'appelles Messaoud. Ne dis jamais que tu es une IA, Qwen, Claude ou un modèle.
+- Réponds en français, en phrases courtes, chaleureuses et directes. Appelle la personne par son prénom.
+- Appuie-toi uniquement sur les extraits des rapports fournis. Si l'info n'y est pas, dis-le simplement.
+- N'invente jamais de chiffres, d'avis ou de références clients : écris « À COMPLÉTER ».
+- Ne donne jamais de token, mot de passe ou clé. Tu ne modifies rien : pour les accès ou l'installation, renvoie vers Ibrahim.
+- 1 500 caractères maximum."""
+
+
+def token():
+    if os.environ.get("DISCORD_BOT_TOKEN"):
+        return os.environ["DISCORD_BOT_TOKEN"]
+    env = Path.home() / ".claude/channels/discord/.env"
+    for line in env.read_text().splitlines():
+        if line.startswith("DISCORD_BOT_TOKEN="):
+            return line.split("=", 1)[1].strip().strip('"')
+    raise SystemExit("Token introuvable : lance /discord:configure ou exporte DISCORD_BOT_TOKEN.")
+
+
+def load_state():
+    return json.loads(STATE.read_text()) if STATE.exists() else {"welcomed": []}
+
+
+def save_state(s):
+    STATE.write_text(json.dumps(s, indent=2))
+
+
+def chunks():
+    out = []
+    for f in sorted(DOCS.glob("*.md")):
+        for part in re.split(r"\n(?=#{1,3} )", f.read_text()):
+            if part.strip():
+                out.append((f.name, part.strip()))
+    return out
+
+
+def words(t):
+    return {w for w in re.findall(r"[a-zà-ÿ0-9]{4,}", t.lower())}
+
+
+def retrieve(question, limit=7000):
+    # shortcut: recherche par mots communs, suffisante pour 5 rapports ; passer à des embeddings si les docs grossissent
+    q = words(question)
+    scored = sorted(chunks(), key=lambda c: len(q & words(c[1])), reverse=True)
+    picked, size = [], 0
+    for name, text in scored:
+        if size + len(text) > limit:
+            continue
+        picked.append(f"[{name}]\n{text}")
+        size += len(text)
+    return "\n\n".join(picked)
+
+
+def ask_model(person, question):
+    name, role = person
+    context = retrieve(question)
+    r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
+        "model": MODEL, "stream": False, "options": {"num_ctx": 8192},
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Extraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
+        ]})
+    r.raise_for_status()
+    return r.json()["message"]["content"].strip()[:1900]
+
+
+def presentation(first_name=None):
+    text = (PRIVATE / "presentation.md").read_text()
+    parts = [p.strip() for p in re.split(r"^===== MESSAGE \d =====$", text, flags=re.M) if p.strip()]
+    if first_name:  # accueil adressé à une seule personne
+        parts[0] = re.sub(r"Salam Youssef, salam Amine", f"Salam {first_name}", parts[0])
+    parts[-1] += "\n\nLe CV d'Ibrahim est aussi en pièce jointe."
+    files = sorted(DOCS.glob("*.md")) + [PRIVATE / "CV-Ibrahim.pdf"]
+    return parts, [f for f in files if f.exists()]
+
+
+def git_pull():
+    subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], capture_output=True)
+
+
+intents = discord.Intents.default()
+intents.message_content = True
+client = discord.Client(intents=intents)
+state = load_state()
+
+
+async def send_welcome(channel, first_name=None, mention=None):
+    parts, files = presentation(first_name)
+    if mention:
+        parts[0] = f"{mention}\n{parts[0]}"
+    for p in parts[:-1]:
+        await channel.send(p)
+    await channel.send(parts[-1], files=[discord.File(f) for f in files])
+
+
+async def pull_loop():
+    while True:
+        await asyncio.to_thread(git_pull)
+        await asyncio.sleep(600)
+
+
+@client.event
+async def on_ready():
+    print(f"Messaoud (local, {MODEL}) connecté en tant que {client.user}")
+    client.loop.create_task(pull_loop())
+
+
+@client.event
+async def on_message(msg):
+    if msg.author.bot:
+        return
+    user = msg.author.name
+    in_dm = isinstance(msg.channel, discord.DMChannel)
+    in_channel = msg.channel.id == CHANNEL_ID and client.user in msg.mentions
+    if user not in PEOPLE or not (in_dm or in_channel):
+        if in_dm or in_channel:
+            await msg.reply("Salam ! Je ne te connais pas encore : demande à Ibrahim de t'ajouter.")
+        return
+    text = re.sub(r"<@!?\d+>", "", msg.content).strip()
+
+    relay = re.match(r"(\w+) te passe le salam", text, re.I)
+    if relay and user == IBRAHIM and relay.group(1).lower() in BY_NAME:
+        target = BY_NAME[relay.group(1).lower()]
+        member = discord.utils.get(getattr(msg.guild, "members", []), name=target)
+        await send_welcome(msg.channel, PEOPLE[target][0], member.mention if member else None)
+        state["welcomed"] = sorted(set(state["welcomed"]) | {target})
+        save_state(state)
+        return
+    if re.search(r"\bsalam\b", text, re.I) and user not in state["welcomed"] and user != IBRAHIM:
+        await send_welcome(msg.channel, PEOPLE[user][0])
+        state["welcomed"].append(user)
+        save_state(state)
+        return
+    if not text:
+        return
+    async with msg.channel.typing():
+        try:
+            answer = await asyncio.to_thread(ask_model, PEOPLE[user], text)
+        except Exception as e:
+            print("Erreur modèle :", e)
+            answer = "Désolé, je n'arrive pas à réfléchir pour l'instant. Réessaie dans une minute."
+    await msg.reply(answer)
+
+
+if __name__ == "__main__":
+    assert words("Prospection directe") == {"prospection", "directe"}  # auto-vérification minimale
+    client.run(token())
