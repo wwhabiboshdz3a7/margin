@@ -1,6 +1,6 @@
 # Présentation pour Amine : comment marche notre métier
 
-*21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Messaoud ou à Azzedine).*
+*21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Messaoud ou à Azzedine, ils t'envoient le PDF).*
 
 ## 1. Pourquoi cette présentation
 
@@ -105,7 +105,7 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 
 - **Tu peux tout lire**, c'est fait pour ça. Les documents de `docs/` sont aussi lisibles sur la page des rapports.
 - **Ne modifie rien toi-même pour l'instant** : un fichier déplacé peut casser un bot ou une mise en ligne. Si tu veux changer un texte, dis-le-moi ou demande-le à Messaoud / Azzedine.
-- **Si tu vois « Claude » dans GitHub** (comme co-auteur des modifications), c'est normal : c'est l'IA avec laquelle je travaille. J'ai l'abonnement Claude Max, je m'en sers pour le code et pour trier des documents.
+- **Si tu vois une IA citée comme co-auteur des modifications**, c'est normal : c'est l'IA avec laquelle je code. Je m'en sers aussi pour trier des documents.
 
 ## 6. L'IA : comment elle est fabriquée
 
@@ -116,9 +116,9 @@ Un **modèle** (on dit aussi **LLM**, « grand modèle de langage ») est un pro
 ### Les étapes de fabrication
 
 1. **Collecter les données** : d'énormes quantités de textes, de code et d'images.
-2. **Pré-entraîner** : le modèle lit tout ça pendant des semaines ou des mois, sur des milliers de cartes graphiques. Ça coûte des dizaines à des centaines de millions d'euros. Seuls les grands laboratoires le font (Anthropic avec Claude, OpenAI avec ChatGPT, Google avec Gemini, Mistral en France, Alibaba avec Qwen, Meta avec Llama).
+2. **Pré-entraîner** : le modèle lit tout ça pendant des semaines ou des mois, sur des milliers de cartes graphiques. Ça coûte des dizaines à des centaines de millions d'euros. Seuls les grands laboratoires le font (OpenAI avec ChatGPT, Google avec Gemini, Mistral en France, Alibaba avec Qwen, Meta avec Llama).
 3. **Affiner** (fine-tuning) : on lui apprend à suivre des consignes et à répondre poliment et utilement, avec des exemples et des retours humains.
-4. **Publier** : soit en accès payant par une API (Claude, ChatGPT), soit en **open source** (Qwen, Mistral, Llama) qu'on peut télécharger et faire tourner chez soi.
+4. **Publier** : soit en accès payant par une API (ChatGPT, Gemini), soit en **open source** (Qwen, Mistral, Llama) qu'on peut télécharger et faire tourner chez soi.
 
 **Le point clé :** nous, on ne fabrique pas de modèle. On **choisit** le bon modèle, on l'**adapte** au métier du client et on **construit l'outil autour**.
 
@@ -130,7 +130,7 @@ Un **modèle** (on dit aussi **LLM**, « grand modèle de langage ») est un pro
 - **Hallucination** : quand l'IA invente une réponse fausse avec assurance. On la limite en lui donnant les bons documents et en faisant relire par un humain.
 - **RAG** : on donne à l'IA les **documents du client** au moment de la question, pour qu'elle réponde à partir d'eux et pas de sa mémoire. C'est la base d'un « assistant sur vos documents ».
 - **IA locale** : le modèle tourne sur l'ordinateur ou le serveur du client (avec un outil comme Ollama). Les données ne sortent pas de chez lui. Youssef a déjà Qwen en local sur son PC.
-- **IA par API** : on envoie la question au fournisseur (Anthropic, OpenAI, Mistral) qui répond. Plus puissant, facturé à l'usage.
+- **IA par API** : on envoie la question au fournisseur (OpenAI, Google, Mistral) qui répond. Plus puissant, facturé à l'usage.
 
 ## 7. Les agents : ce que c'est et comment on en crée un
 
@@ -180,7 +180,7 @@ Tu n'es pas développeur, mais tu peux me faire gagner beaucoup de temps :
 - **Tester nos outils** : tu es le premier client. Si un écran n'est pas clair pour toi, il ne le sera pas pour un client.
 - **Remonter les besoins** : chaque question bizarre d'un prospect est une idée de produit.
 
-À savoir : mon abonnement Claude Max couvre mon travail avec Claude (code, tri de documents). Une **clé API** Claude pour brancher Claude dans une appli client, c'est un compte à part, payé à l'usage. On en prendra une quand un projet le demandera.
+À savoir : mon abonnement IA couvre mon propre travail (code, tri de documents). Une **clé API** pour brancher une IA dans une appli client, c'est un compte à part, payé à l'usage. On en prendra une quand un projet le demandera.
 
 ## 9. Les canaux pour trouver des clients
 

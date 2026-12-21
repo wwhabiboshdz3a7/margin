@@ -23,7 +23,6 @@ PEOPLE = {
     "youssef052039": ("Youssef", "responsable design avec l'IA"),
 }
 GUIDE_URL = "https://claude.ai/artifact/DaRBaUmPJPEDNu8tUYV4ck"
-PRESENTATION_URL = "https://presentation-amine-agence.netlify.app"  # docs/08 en page web
 REPORTS_URL = os.environ.get("REPORTS_URL", "https://claude.ai/artifact/Ac6BFbNuVQipkYQThxRgGG")  # page des rapports
 BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
 
@@ -212,9 +211,9 @@ async def on_message(msg):
         return
     if re.search(r"pr[ée]sentation (pour |d'|de )?amine", text, re.I) and len(text) < 50:
         await asyncio.to_thread(git_pull)
-        doc = DOCS / "08-presentation-amine.md"
-        await msg.channel.send(f"Voici la présentation d'Ibrahim pour Amine (vocabulaire, PWA, GitHub, IA, agents, canaux) : "
-                               f"{PRESENTATION_URL}", files=[discord.File(doc)] if doc.exists() else [])
+        docs = [f for f in (DOCS / "08-presentation-amine.pdf", DOCS / "08-presentation-amine.md") if f.exists()]
+        await msg.channel.send("Voici la présentation d'Ibrahim pour Amine (vocabulaire, PWA, GitHub, IA, agents, canaux), en PDF :",
+                               files=[discord.File(f) for f in docs])
         return
     if not text:
         return

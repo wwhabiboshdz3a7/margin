@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Présentation pour Amine : comment marche notre métier</title>
-<meta name="claude:search" content="Présentation interne d'une agence web : ce qu'elle vend, le vocabulaire technique, la PWA, GitHub, la fabrication d'une IA, les agents et les canaux pour trouver des clients. On la lit en défilant ou en mode diapositives, section par section. Style terminal, fond noir, police mono et accent vert.">
 <meta name="description" content="Présentation d'Ibrahim pour Amine : ce qu'on vend, le vocabulaire technique, la PWA, GitHub, l'IA, les agents et les canaux d'acquisition.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -66,14 +65,14 @@ body.slides .hud{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;al
 .hud .prog i{display:block;height:100%;background:var(--acc);width:0}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:8px}nav{position:static}nav a{min-height:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cursor{animation:none}}
-@media print{:root{--bg:#fff;--panel:#f2f2f2;--ink:#111;--mute:#555;--line:#ccc;--acc:#111;--acc2:#111}strong{color:#000}nav,.bar,.cursor,.hud{display:none!important}.wrap{display:block}section{break-inside:auto}}
+@media print{@page{size:A4;margin:16mm 14mm}body{font-size:11.5pt}header{padding:0 0 12px}main section+section{break-before:page}h2,h3{break-after:avoid}tr,li,pre{break-inside:avoid}.scroll{overflow:visible}footer{padding-top:8px}:root{--bg:#fff;--panel:#f2f2f2;--ink:#111;--mute:#555;--line:#ccc;--acc:#111;--acc2:#111}strong{color:#000}nav,.bar,.cursor,.hud{display:none!important}.wrap{display:block}section{break-inside:auto}}
 </style>
 </head>
 <body>
 <header>
   <p class="prompt"><b>ibrahim@agence</b>:~/margin$ cat docs/08-presentation-amine.md <span class="cursor" aria-hidden="true"></span></p>
   <h1>Présentation pour Amine : comment marche notre métier</h1>
-  <div class="intro"><p><em>21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Messaoud ou à Azzedine).</em></p></div>
+  <div class="intro"><p><em>21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Messaoud ou à Azzedine, ils t'envoient le PDF).</em></p></div>
   <div class="bar">
     <button id="present" type="button">Mode présentation (P)</button>
     <button id="print" type="button">Imprimer / PDF</button>
@@ -212,16 +211,16 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 <ul>
 <li><strong>Tu peux tout lire</strong>, c'est fait pour ça. Les documents de <code>docs/</code> sont aussi lisibles sur la page des rapports.</li>
 <li><strong>Ne modifie rien toi-même pour l'instant</strong> : un fichier déplacé peut casser un bot ou une mise en ligne. Si tu veux changer un texte, dis-le-moi ou demande-le à Messaoud / Azzedine.</li>
-<li><strong>Si tu vois « Claude » dans GitHub</strong> (comme co-auteur des modifications), c'est normal : c'est l'IA avec laquelle je travaille. J'ai l'abonnement Claude Max, je m'en sers pour le code et pour trier des documents.</li>
+<li><strong>Si tu vois une IA citée comme co-auteur des modifications</strong>, c'est normal : c'est l'IA avec laquelle je code. Je m'en sers aussi pour trier des documents.</li>
 </ul></section>
 <section id="s6" aria-labelledby="s6h"><p class="num">[06/11]</p><h2 id="s6h">L&#x27;IA : comment elle est fabriquée</h2><h3>Un modèle d'IA, c'est quoi</h3>
 <p>Un <strong>modèle</strong> (on dit aussi <strong>LLM</strong>, « grand modèle de langage ») est un programme qui a appris à prédire la suite d'un texte. À force de prédire le mot suivant sur des milliards de pages, il a appris à rédiger, résumer, traduire, coder et raisonner.</p>
 <h3>Les étapes de fabrication</h3>
 <ol>
 <li><strong>Collecter les données</strong> : d'énormes quantités de textes, de code et d'images.</li>
-<li><strong>Pré-entraîner</strong> : le modèle lit tout ça pendant des semaines ou des mois, sur des milliers de cartes graphiques. Ça coûte des dizaines à des centaines de millions d'euros. Seuls les grands laboratoires le font (Anthropic avec Claude, OpenAI avec ChatGPT, Google avec Gemini, Mistral en France, Alibaba avec Qwen, Meta avec Llama).</li>
+<li><strong>Pré-entraîner</strong> : le modèle lit tout ça pendant des semaines ou des mois, sur des milliers de cartes graphiques. Ça coûte des dizaines à des centaines de millions d'euros. Seuls les grands laboratoires le font (OpenAI avec ChatGPT, Google avec Gemini, Mistral en France, Alibaba avec Qwen, Meta avec Llama).</li>
 <li><strong>Affiner</strong> (fine-tuning) : on lui apprend à suivre des consignes et à répondre poliment et utilement, avec des exemples et des retours humains.</li>
-<li><strong>Publier</strong> : soit en accès payant par une API (Claude, ChatGPT), soit en <strong>open source</strong> (Qwen, Mistral, Llama) qu'on peut télécharger et faire tourner chez soi.</li>
+<li><strong>Publier</strong> : soit en accès payant par une API (ChatGPT, Gemini), soit en <strong>open source</strong> (Qwen, Mistral, Llama) qu'on peut télécharger et faire tourner chez soi.</li>
 </ol>
 <p><strong>Le point clé :</strong> nous, on ne fabrique pas de modèle. On <strong>choisit</strong> le bon modèle, on l'<strong>adapte</strong> au métier du client et on <strong>construit l'outil autour</strong>.</p>
 <h3>Les mots de l'IA</h3>
@@ -232,7 +231,7 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 <li><strong>Hallucination</strong> : quand l'IA invente une réponse fausse avec assurance. On la limite en lui donnant les bons documents et en faisant relire par un humain.</li>
 <li><strong>RAG</strong> : on donne à l'IA les <strong>documents du client</strong> au moment de la question, pour qu'elle réponde à partir d'eux et pas de sa mémoire. C'est la base d'un « assistant sur vos documents ».</li>
 <li><strong>IA locale</strong> : le modèle tourne sur l'ordinateur ou le serveur du client (avec un outil comme Ollama). Les données ne sortent pas de chez lui. Youssef a déjà Qwen en local sur son PC.</li>
-<li><strong>IA par API</strong> : on envoie la question au fournisseur (Anthropic, OpenAI, Mistral) qui répond. Plus puissant, facturé à l'usage.</li>
+<li><strong>IA par API</strong> : on envoie la question au fournisseur (OpenAI, Google, Mistral) qui répond. Plus puissant, facturé à l'usage.</li>
 </ul></section>
 <section id="s7" aria-labelledby="s7h"><p class="num">[07/11]</p><h2 id="s7h">Les agents : ce que c&#x27;est et comment on en crée un</h2><h3>Agent, assistant, modèle : la différence</h3>
 <p>Un <strong>agent</strong>, c'est un modèle d'IA à qui on donne quatre choses :</p>
@@ -293,7 +292,7 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 <li><strong>Tester nos outils</strong> : tu es le premier client. Si un écran n'est pas clair pour toi, il ne le sera pas pour un client.</li>
 <li><strong>Remonter les besoins</strong> : chaque question bizarre d'un prospect est une idée de produit.</li>
 </ul>
-<p>À savoir : mon abonnement Claude Max couvre mon travail avec Claude (code, tri de documents). Une <strong>clé API</strong> Claude pour brancher Claude dans une appli client, c'est un compte à part, payé à l'usage. On en prendra une quand un projet le demandera.</p></section>
+<p>À savoir : mon abonnement IA couvre mon propre travail (code, tri de documents). Une <strong>clé API</strong> pour brancher une IA dans une appli client, c'est un compte à part, payé à l'usage. On en prendra une quand un projet le demandera.</p></section>
 <section id="s9" aria-labelledby="s9h"><p class="num">[09/11]</p><h2 id="s9h">Les canaux pour trouver des clients</h2><p>Dans l'ordre :</p>
 <ol>
 <li><strong>Email à froid</strong> : le canal principal, c'est toi qui le mènes. On écrit à des décideurs nommés (DSI, directeur des opérations, DAF) dans des entreprises de 50 salariés et plus, avec une démo concrète. On envoie depuis un domaine secondaire, chauffé 2 à 3 semaines avant. Voir le guide de prospection (document 06).</li>
