@@ -382,7 +382,7 @@ func TestParcoursComplet(t *testing.T) {
 	if tache == nil || tache.p.ID != p.ID {
 		t.Fatalf("le prospect français devait partir, pas l'espagnol (%s)", why)
 	}
-	id, err := Envoyer(&st.D.Config, tache.email)
+	id, err := Envoyer(tache.boite, tache.email)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -409,7 +409,7 @@ func TestParcoursComplet(t *testing.T) {
 		t.Errorf("samedi : rien ne doit partir (%v)", why)
 	}
 	// limite du jour
-	st.D.EnvoisJour[jour(horloge())] = st.D.Config.LimiteJour
+	st.D.EnvoisJour[cleJour(horloge(), st.D.Config.De)] = st.D.Config.LimiteJour
 	if tache, why := c.prochaineTache(horloge()); tache != nil || why != "limite du jour atteinte" {
 		t.Errorf("limite du jour ignorée (%v)", why)
 	}
@@ -457,5 +457,42 @@ func TestAPIRefuseAutreOrigine(t *testing.T) {
 	}
 	if res.StatusCode != 403 {
 		t.Errorf("une autre origine doit être refusée, HTTP %d", res.StatusCode)
+	}
+}
+
+func TestRotationDesBoites(t *testing.T) {
+	st := &Store{D: Data{EnvoisJour: map[string]int{}}}
+	st.D.Config = defaultConfig()
+	st.D.Config.LimiteJour = 2
+	st.D.Config.De, st.D.Config.SMTPHote = "contact@agence.fr", "smtp.agence.fr"
+	st.D.Config.Boites = []Boite{{De: "Un@gmail.com", MotDePasse: "x"}, {De: "deux@gmail.com", MotDePasse: "y"}, {De: "sans-mdp@gmail.com"}}
+	bs := toutesBoites(&st.D.Config)
+	if len(bs) != 3 || bs[1].De != "un@gmail.com" || bs[1].SMTPHote != "smtp.gmail.com" || bs[1].IMAPHote != "imap.gmail.com" || bs[1].SMTPUtil != "un@gmail.com" {
+		t.Fatalf("boîtes mal déduites : %+v", bs)
+	}
+	c := &Campagne{st: st, enPanne: map[string]bool{}}
+	now := time.Date(2027, 1, 5, 10, 0, 0, 0, fuseau("FR"))
+	vues := map[string]int{}
+	for i := 0; i < 6; i++ { // 3 boîtes × 2 par jour, réparties à tour de rôle
+		b := c.choisirBoite(now, "")
+		if b == nil {
+			t.Fatalf("boîte manquante au tour %d", i)
+		}
+		vues[b.De]++
+		st.D.EnvoisJour[cleJour(now, b.De)]++
+	}
+	if len(vues) != 3 || vues["un@gmail.com"] != 2 {
+		t.Errorf("rotation inégale : %v", vues)
+	}
+	if c.choisirBoite(now, "") != nil {
+		t.Error("toutes les boîtes sont pleines : rien ne doit partir")
+	}
+	st.D.EnvoisJour = map[string]int{}
+	if b := c.choisirBoite(now, "DEUX@gmail.com"); b == nil || b.De != "deux@gmail.com" {
+		t.Error("la relance doit partir de la boîte du premier email")
+	}
+	c.enPanne["deux@gmail.com"] = true
+	if c.choisirBoite(now, "deux@gmail.com") != nil {
+		t.Error("une boîte en panne ne doit plus envoyer")
 	}
 }

@@ -199,9 +199,15 @@
       </div>
     </div>
     <div class="card">
+      <h2>Boîtes en rotation</h2>
+      <p class="muted small">Ajoutez 5 ou 6 boîtes : les emails partent à tour de rôle, chaque boîte avec sa propre limite par jour, et la relance part toujours de la boîte du premier email. Une ligne par boîte : l'adresse, puis son mot de passe d'application. Gmail et Outlook se règlent tout seuls ; pour Gmail, activez la validation en deux étapes puis créez un mot de passe d'application. Les autres adresses utilisent le serveur de la boîte principale.</p>
+      <label>Boîtes (adresse mot-de-passe)<textarea name="boites" rows="6" placeholder="prenom.agence1@gmail.com abcd efgh ijkl mnop&#10;prenom.agence2@gmail.com …" spellcheck="false" autocomplete="off"></textarea></label>
+      <p class="muted small">Les boîtes Gmail gratuites sont vite bloquées si elles envoient beaucoup de prospection : restez à 20 par jour et par boîte, et préférez des boîtes sur un domaine secondaire (Google Workspace, Zoho…) pour monter en volume.</p>
+    </div>
+    <div class="card">
       <h2>Rythme</h2>
       <div class="grid2">
-        <label>Emails par jour (max)<input name="limite_jour" type="number" min="1"></label>
+        <label>Emails par jour et par boîte (max)<input name="limite_jour" type="number" min="1"></label>
         <label>Pause entre deux emails (secondes)<input name="delai_sec" type="number" min="30"></label>
         <label>Heure de début<input name="heure_debut" type="number" min="0" max="23"></label>
         <label>Heure de fin<input name="heure_fin" type="number" min="1" max="24"></label>

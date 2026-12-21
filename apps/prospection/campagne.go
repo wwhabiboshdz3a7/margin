@@ -20,6 +20,7 @@ type Campagne struct {
 	Prochain        time.Time `json:"prochain"`
 	st              *Store
 	derniereLecture time.Time
+	enPanne         map[string]bool // boîtes écartées après une erreur du serveur, jusqu'au prochain lancement
 }
 
 func (c *Campagne) Active() bool {
@@ -46,6 +47,9 @@ func (c *Campagne) Demarrer() {
 	if c.cancel != nil {
 		return
 	}
+	c.st.mu.Lock()
+	c.enPanne = map[string]bool{}
+	c.st.mu.Unlock()
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 	c.Etat = "démarrage"
@@ -92,13 +96,14 @@ type tache struct {
 	p       *Prospect
 	relance bool
 	email   Email
+	boite   *Config
 }
 
 // choisir la prochaine tâche ; l'appelant tient st.mu.
 func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 	d := &c.st.D
 	cfg := &d.Config
-	if d.EnvoisJour[jour(now)] >= cfg.LimiteJour {
+	if c.choisirBoite(now, "") == nil {
 		return nil, "limite du jour atteinte"
 	}
 	horsHeures := false
@@ -115,8 +120,12 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 			if ok, _ := PeutEnvoyer(cfg, p, c.st.blockedLocked(p.Email)); !ok {
 				continue
 			}
+			b := c.choisirBoite(now, firstNonEmpty(p.Boite, cfg.De))
+			if b == nil {
+				continue // sa boîte est pleine aujourd'hui ou en panne : la relance attend
+			}
 			obj := firstNonEmpty(p.RelanceObjet, "Re: "+p.Objet)
-			return &tache{p, true, Email{A: p.Email, Objet: obj, Corps: p.RelanceCorps + "\n\n" + PiedDePage(cfg, p), InReplyTo: p.MessageID}}, ""
+			return &tache{p, true, Email{A: p.Email, Objet: obj, Corps: p.RelanceCorps + "\n\n" + PiedDePage(b, p), InReplyTo: p.MessageID}, b}, ""
 		}
 	}
 	// 2) premiers emails approuvés, meilleur score d'abord
@@ -140,7 +149,8 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 	}
 	if best != nil {
 		best.Erreur = ""
-		return &tache{best, false, Email{A: best.Email, Objet: best.Objet, Corps: best.Corps + "\n\n" + PiedDePage(cfg, best)}}, ""
+		b := c.choisirBoite(now, "")
+		return &tache{best, false, Email{A: best.Email, Objet: best.Objet, Corps: best.Corps + "\n\n" + PiedDePage(b, best)}, b}, ""
 	}
 	if horsHeures {
 		return nil, "hors heures de bureau"
@@ -174,9 +184,12 @@ func (c *Campagne) boucle(ctx context.Context) {
 			return
 		}
 		c.st.mu.Lock()
-		imap := c.st.D.Config.IMAPHote
+		imap := false
+		for _, b := range toutesBoites(&c.st.D.Config) {
+			imap = imap || b.IMAPHote != ""
+		}
 		c.st.mu.Unlock()
-		if imap != "" && time.Since(c.derniereLecture) > 15*time.Minute {
+		if imap && time.Since(c.derniereLecture) > 15*time.Minute {
 			c.set("lecture des réponses", time.Time{})
 			c.LireReponses()
 			c.derniereLecture = time.Now()
@@ -209,7 +222,7 @@ func (c *Campagne) boucle(ctx context.Context) {
 		}
 
 		c.set("envoi à "+t.p.Email, time.Time{})
-		id, err := Envoyer(&cfg, t.email)
+		id, err := Envoyer(t.boite, t.email)
 		c.st.mu.Lock()
 		p := t.p
 		if err != nil {
@@ -220,24 +233,35 @@ func (c *Campagne) boucle(ctx context.Context) {
 			c.st.logLocked(fmt.Sprintf("Échec vers %s (%s) : %v", p.Email, p.Entreprise, err))
 		} else {
 			c.st.D.EnvoisJour[jour(now)]++
+			c.st.D.EnvoisJour[cleJour(now, t.boite.De)]++
 			p.Erreur = ""
 			if t.relance {
 				p.Statut, p.RelanceLe = StRelance, now
 				c.st.logLocked(fmt.Sprintf("Relance envoyée à %s (%s)", p.Email, p.Entreprise))
 			} else {
-				p.Statut, p.EnvoyeLe, p.MessageID = StEnvoye, now, id
-				c.st.logLocked(fmt.Sprintf("Email envoyé à %s (%s)", p.Email, p.Entreprise))
+				p.Statut, p.EnvoyeLe, p.MessageID, p.Boite = StEnvoye, now, id, t.boite.De
+				c.st.logLocked(fmt.Sprintf("Email envoyé à %s (%s) depuis %s", p.Email, p.Entreprise, t.boite.De))
 			}
 		}
+		serveur := err != nil && !strings.Contains(err.Error(), "adresse refusée")
+		if serveur {
+			// problème de serveur ou d'identifiants : on écarte cette boîte plutôt que d'insister, les autres continuent
+			c.enPanne[t.boite.De] = true
+			c.st.logLocked("Boîte " + t.boite.De + " écartée après une erreur du serveur d'envoi")
+		}
+		nb := len(toutesBoites(&c.st.D.Config)) - len(c.enPanne)
 		_ = c.st.saveLocked()
 		c.st.mu.Unlock()
-		if err != nil && !strings.Contains(err.Error(), "adresse refusée") {
-			// problème de serveur ou d'identifiants : on arrête plutôt que d'insister
-			c.st.Log("Envoi arrêté après une erreur du serveur d'envoi")
+		if nb <= 0 {
+			c.st.Log("Envoi arrêté : plus aucune boîte d'envoi ne fonctionne")
 			c.Arreter()
 			return
 		}
-		base := time.Duration(cfg.DelaiSec) * time.Second
+		if serveur {
+			continue
+		}
+		// chaque boîte garde le rythme réglé : avec 5 boîtes, un email part 5 fois plus souvent
+		base := max(time.Duration(cfg.DelaiSec)*time.Second/time.Duration(nb), 20*time.Second)
 		pause := base + time.Duration(rand.Int63n(int64(base/2)+1))
 		if !c.dormir(ctx, "pause entre deux emails", pause) {
 			return
@@ -250,9 +274,23 @@ func (c *Campagne) LireReponses() (int, error) {
 	c.st.mu.Lock()
 	cfg := c.st.D.Config
 	c.st.mu.Unlock()
-	msgs, err := LireBoite(&cfg, time.Now().AddDate(0, 0, -30), 300)
-	if err != nil {
-		c.st.Log("Lecture des réponses impossible : " + err.Error())
+	var msgs []MessageRecu
+	var err error
+	lues := 0
+	for _, b := range toutesBoites(&cfg) {
+		if b.IMAPHote == "" {
+			continue
+		}
+		m, e := LireBoite(&b, time.Now().AddDate(0, 0, -30), 300)
+		if e != nil {
+			err = e
+			c.st.Log("Lecture des réponses impossible sur " + b.De + " : " + e.Error())
+			continue
+		}
+		msgs = append(msgs, m...)
+		lues++
+	}
+	if lues == 0 && err != nil {
 		return 0, err
 	}
 	c.st.mu.Lock()

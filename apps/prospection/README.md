@@ -40,6 +40,13 @@ Pour ne pas finir en spam :
 - Garder les réglages par défaut : texte brut, pas de lien ni de pièce jointe dans le premier email, 4 minutes au moins entre deux envois.
 - Plus de volume = plusieurs boîtes (une par personne : youssef@, amine@), pas une seule boîte qui envoie plus.
 
+## Plusieurs boîtes en rotation
+
+Dans Réglages > « Boîtes en rotation », une ligne par boîte : l'adresse puis son mot de passe d'application. Les emails partent à tour de rôle depuis la boîte la moins utilisée du jour, chacune avec sa propre limite par jour ; la relance part toujours de la boîte du premier email, pour rester dans le même fil. Une boîte qui renvoie une erreur de serveur est écartée et les autres continuent. Les réponses sont lues dans toutes les boîtes.
+
+- Gmail et Outlook se règlent seuls (smtp.gmail.com / imap.gmail.com). Pour Gmail : validation en deux étapes, puis « Mots de passe des applications ».
+- Gmail gratuit : 20 envois par jour et par boîte au plus, sinon Google bloque le compte. Pour monter en volume, des boîtes sur un domaine secondaire (Google Workspace, Zoho, IONOS…).
+
 ## Ce que l'outil fait pour rester dans les règles
 
 Résumé, pas un avis juridique :

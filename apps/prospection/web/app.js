@@ -196,7 +196,7 @@ function renderEnvoi() {
   const n = s => S.prospects.filter(p => p.statut === s).length;
   const ok = S.prospects.filter(p => p.statut === "approuve" && p.peut_partir).length;
   $("#envoi-resume").textContent = `${n("approuve")} approuvé(s) dont ${ok} prêt(s) à partir · ${n("pret")} à relire · ` +
-    `${n("envoye") + n("relance")} envoyé(s) · ${n("repondu")} réponse(s) · ${S.envoi.envoyes_aujourdhui} / ${S.config.limite_jour} aujourd'hui`;
+    `${n("envoye") + n("relance")} envoyé(s) · ${n("repondu")} réponse(s) · ${S.envoi.envoyes_aujourdhui} / ${S.envoi.limite_totale} aujourd'hui`;
   let e = S.envoi.actif ? "● En cours : " + S.envoi.etat : "○ À l'arrêt";
   if (S.envoi.actif && S.envoi.prochain && !S.envoi.prochain.startsWith("0001"))
     e += " · prochaine étape à " + new Date(S.envoi.prochain).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
@@ -209,7 +209,7 @@ function renderEnvoi() {
 }
 $("#btn-lancer").addEventListener("click", async () => {
   const ok = S.prospects.filter(p => p.statut === "approuve" && p.peut_partir).length;
-  if (!confirm(`Lancer l'envoi ? ${ok} email(s) approuvé(s) partiront au rythme réglé (${S.config.limite_jour} max par jour), puis les relances.`)) return;
+  if (!confirm(`Lancer l'envoi ? ${ok} email(s) approuvé(s) partiront au rythme réglé (${S.envoi.limite_totale} max par jour, toutes boîtes), puis les relances.`)) return;
   try { await api("/api/envoi/lancer", {}); toast("Envoi lancé"); refresh(); } catch (e) { toast(e.message, true); }
 });
 $("#btn-arreter").addEventListener("click", async () => { await api("/api/envoi/arreter", {}); refresh(); });
@@ -219,7 +219,7 @@ function fillConfig() {
   const f = $("#form-cfg"), c = S.config;
   for (const inp of $$("input,textarea", f)) {
     if (!inp.name) continue;
-    const v = c[inp.name];
+    const v = inp.name === "boites" ? (c.boites || []).map(b => `${b.de} ${b.mdp}`).join("\n") : c[inp.name];
     inp.value = Array.isArray(v) ? v.join(", ") : (v ?? "");
   }
 }
@@ -229,6 +229,8 @@ async function saveCfg() {
     if (!inp.name) continue;
     c[inp.name] = inp.type === "number" ? parseInt(inp.value || "0", 10) : inp.value;
   }
+  c.boites = c.boites.split("\n").map(l => l.trim().match(/^(\S+@\S+)\s+(.+)$/)).filter(Boolean)
+    .map(m => ({de: m[1], mdp: m[2].replace(/\s+/g, "")})); // Gmail affiche le mot de passe d'application par blocs de 4
   c.pays_consentement = c.pays_consentement.split(/[,; ]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
   await api("/api/reglages", c); await refresh(); fillConfig();
 }

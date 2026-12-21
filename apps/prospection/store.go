@@ -49,6 +49,7 @@ type Prospect struct {
 	EnvoyeLe           time.Time `json:"envoye_le,omitempty"`
 	RelanceLe          time.Time `json:"relance_le,omitempty"`
 	MessageID          string    `json:"message_id,omitempty"`
+	Boite              string    `json:"boite,omitempty"` // boîte qui a envoyé le premier email ; la relance part de la même
 	Erreur             string    `json:"erreur,omitempty"`
 	CreeLe             time.Time `json:"cree_le"`
 }
@@ -74,6 +75,7 @@ type Config struct {
 	OllamaURL        string   `json:"ollama_url"`
 	Modele           string   `json:"modele"`
 	PaysConsentement []string `json:"pays_consentement"`
+	Boites           []Boite  `json:"boites"` // boîtes en plus de la principale : les envois tournent entre toutes
 }
 
 func defaultConfig() Config {
@@ -98,7 +100,7 @@ type Data struct {
 	Prospects  []*Prospect    `json:"prospects"`
 	NextID     int            `json:"next_id"`
 	ListeNoire []string       `json:"liste_noire"` // emails et "@domaine" désinscrits ou rejetés
-	EnvoisJour map[string]int `json:"envois_jour"` // "2026-12-20" -> nombre
+	EnvoisJour map[string]int `json:"envois_jour"` // "2026-12-20" -> total, "2026-12-20 boite@x.fr" -> par boîte
 	Journal    []LogLine      `json:"journal"`
 }
 

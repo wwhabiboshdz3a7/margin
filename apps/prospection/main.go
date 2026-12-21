@@ -155,6 +155,11 @@ func (a *App) etat(w http.ResponseWriter, r *http.Request) {
 	a.st.mu.Lock()
 	cfg := a.st.D.Config
 	cfg.SMTPMotDePasse = strings.Repeat("•", min(len(cfg.SMTPMotDePasse), 8))
+	cfg.Boites = append([]Boite(nil), cfg.Boites...)
+	for i := range cfg.Boites {
+		cfg.Boites[i].MotDePasse = "••••••••"
+	}
+	limite := len(toutesBoites(&a.st.D.Config)) * cfg.LimiteJour
 	ps := make([]prospectVue, 0, len(a.st.D.Prospects))
 	for _, p := range a.st.D.Prospects {
 		cp := *p
@@ -180,7 +185,7 @@ func (a *App) etat(w http.ResponseWriter, r *http.Request) {
 	a.jobMu.Unlock()
 	ok(w, map[string]any{
 		"config": cfg, "prospects": ps, "journal": jl, "regles": reglesPays,
-		"envoi": map[string]any{"actif": actif, "etat": etat, "prochain": prochain, "envoyes_aujourdhui": envois},
+		"envoi": map[string]any{"actif": actif, "etat": etat, "prochain": prochain, "envoyes_aujourdhui": envois, "limite_totale": limite},
 		"job":   job, "liste_noire": nb,
 	})
 }
@@ -194,6 +199,16 @@ func (a *App) reglages(w http.ResponseWriter, r *http.Request) {
 	a.st.mu.Lock()
 	if strings.Trim(c.SMTPMotDePasse, "•") == "" { // mot de passe masqué renvoyé tel quel : on garde l'ancien
 		c.SMTPMotDePasse = a.st.D.Config.SMTPMotDePasse
+	}
+	for i, b := range c.Boites { // mots de passe masqués renvoyés tels quels : on garde les anciens
+		if strings.Trim(b.MotDePasse, "•") != "" {
+			continue
+		}
+		for _, old := range a.st.D.Config.Boites {
+			if strings.EqualFold(old.De, b.De) {
+				c.Boites[i].MotDePasse = old.MotDePasse
+			}
+		}
 	}
 	if c.LimiteJour <= 0 {
 		c.LimiteJour = 25
@@ -463,7 +478,7 @@ func (a *App) lancer(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a.st.mu.Unlock()
-	if cfg.SMTPHote == "" || cfg.De == "" {
+	if len(toutesBoites(&cfg)) == 0 {
 		fail(w, 400, fmt.Errorf("renseigner d'abord la boîte d'envoi dans Réglages"))
 		return
 	}
@@ -497,18 +512,39 @@ func (a *App) tester(w http.ResponseWriter, r *http.Request) {
 			msg = "Ollama répond avec le modèle « " + cfg.Modele + " » : " + strings.TrimSpace(out)
 		}
 	case "smtp":
-		err = TesterSMTP(&cfg)
-		if err == nil {
-			msg = "Connexion et identifiants SMTP acceptés"
+		var oks, kos []string
+		for _, b := range toutesBoites(&cfg) {
+			if e := TesterSMTP(&b); e != nil {
+				kos = append(kos, b.De+" : "+e.Error())
+			} else {
+				oks = append(oks, b.De)
+			}
+		}
+		if len(kos) > 0 {
+			err = fmt.Errorf("%s", strings.Join(kos, " · "))
+		} else if len(oks) == 0 {
+			err = fmt.Errorf("aucune boîte d'envoi renseignée")
+		} else {
+			msg = fmt.Sprintf("%d boîte(s) acceptée(s) : %s", len(oks), strings.Join(oks, ", "))
 		}
 	case "email":
 		if q.A == "" {
 			q.A = cfg.De
 		}
 		p := &Prospect{Pays: "FR", Source: "test"}
-		_, err = Envoyer(&cfg, Email{A: q.A, Objet: "Test de l'outil de prospection", Corps: "Ceci est un test.\n\n" + signature(&cfg) + "\n\n" + PiedDePage(&cfg, p)})
+		n := 0
+		for _, b := range toutesBoites(&cfg) { // un email depuis chaque boîte, pour les vérifier toutes
+			if e := func() error {
+				_, e := Envoyer(&b, Email{A: q.A, Objet: "Test depuis " + b.De, Corps: "Ceci est un test.\n\n" + signature(&b) + "\n\n" + PiedDePage(&b, p)})
+				return e
+			}(); e != nil {
+				err = fmt.Errorf("%s : %v", b.De, e)
+				break
+			}
+			n++
+		}
 		if err == nil {
-			msg = "Email de test envoyé à " + q.A
+			msg = fmt.Sprintf("%d email(s) de test envoyé(s) à %s", n, q.A)
 		}
 	case "imap":
 		var n int
