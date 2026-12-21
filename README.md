@@ -13,6 +13,8 @@ Dépôt de l'agence d'Ibrahim, Youssef et Amine : documents internes et projets 
 | [03 — Directions artistiques](docs/03-directions-artistiques.md) | 10 noms et 10 DA pour l'agence |
 | [04 — Étude de marché Europe](docs/04-etude-marche-europe.md) | France, Espagne, Portugal, Italie, Andorre |
 | [05 — Aides publiques](docs/05-aides-publiques.md) | Aides pour l'agence et pour nos clients |
+| [07 — Offre et IA](docs/07-offre-et-ia.md) | Ce qu'on vend concrètement, nos trois façons de faire de l'IA |
+| [08 — Présentation pour Amine](docs/08-presentation-amine.md) | Vocabulaire, PWA, GitHub, IA, agents, canaux. En ligne : https://presentation-amine-agence.netlify.app |
 
 ## Organisation
 
