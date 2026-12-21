@@ -22,7 +22,7 @@ PEOPLE = {
     "amine1975": ("Amine", "commercial et prospecteur"),
     "youssef052039": ("Youssef", "responsable design avec l'IA"),
 }
-REPORTS_URL = os.environ.get("REPORTS_URL", "https://claude.ai/artifact/Ac6BFbNuVQipkYQThxRgGG")  # page des rapports
+REPORTS_URL = os.environ.get("REPORTS_URL", "https://rapports-agence-freres.netlify.app")  # page des rapports
 BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
 
 SYSTEM = f"""Tu es {BOT_NAME}, l'assistant de l'agence fondée par trois frères : Ibrahim, Amine et Youssef.
