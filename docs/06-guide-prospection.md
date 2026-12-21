@@ -1,7 +1,7 @@
 # 06 — Guide de prospection pour Amine
 
 Version plus lisible : le fichier `docs/06-guide-prospection.html`, à ouvrir dans un navigateur.
-Sur Discord : `@Messaoud guide prospection`.
+Sur Discord : `@Azzedine guide prospection`.
 
 ## Le choix
 
@@ -53,8 +53,7 @@ Jamais d'emails à froid depuis l'adresse principale : un **domaine secondaire**
 
 Comptes rendus, propositions, relances, préparation des rendez-vous : donne tes notes en vrac, l'IA rend un document propre. Ton travail : le contact client et la relecture.
 
-- **Messaoud** (Discord, `@Messaoud …`) : questions sur l'agence, rédaction, envoi des documents.
-- **Azzedine** (Discord, `@Azzedine …`) : pareil en IA locale, gratuit et illimité.
+- **Azzedine** (Discord, `@Azzedine …`, ou en privé) : questions sur l'agence, rédaction, envoi des documents. IA locale, gratuite et illimitée.
 - **Qwen local** (Assistant-Agence.exe) : tout ce qui contient des infos client.
 - **Une IA en ligne (ChatGPT ou équivalent)** : propositions longues, sans infos sensibles du client.
 

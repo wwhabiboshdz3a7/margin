@@ -14,6 +14,9 @@ window.Bots = (() => {
   const sizeOf = (b) =>
     b > 1e9 ? (b / 1e9).toFixed(1) + " Go" : b > 1e6 ? (b / 1e6).toFixed(1) + " Mo" : Math.ceil(b / 1e3) + " Ko";
 
+  // Version de l'espace d'Amine : grille tarifaire en cours de définition, aucun prix affiché.
+  const PRICING_PENDING = { text: "La grille tarifaire est en cours de définition. Pour chiffrer un projet, appelle Ibrahim.", chips: ["Relances", "Mail de prospection", "Objection client"] };
+
   // ───────────── Messaoud : devis et commercial ─────────────
   const messaoud = {
     id: "messaoud",
@@ -22,8 +25,8 @@ window.Bots = (() => {
     flow: null,
     greet() {
       return {
-        text: "Salut, c'est Messaoud. Je calcule des devis, je prépare les relances et les mails de prospection. Que veux-tu faire ?",
-        chips: ["Faire un devis", "Relances", "Mail de prospection", "Objection client", "Grille tarifaire"],
+        text: "Salut, c'est Messaoud. Je prépare les relances et les mails de prospection. Que veux-tu faire ?",
+        chips: ["Relances", "Mail de prospection", "Objection client", "Grille tarifaire"],
       };
     },
     reset() { this.flow = null; },
@@ -33,8 +36,8 @@ window.Bots = (() => {
       if (has(t, "annule", "stop", "recommence")) { this.flow = null; return this.greet(); }
       if (this.flow) return this.step(input, t);
 
-      if (has(t, "devis", "chiffr", "estim", "combien")) {
-        this.flow = { step: "type", data: { options: [] } };
+      if (has(t, "devis", "chiffr", "estim", "combien", "grille", "tarif", "tjm")) return PRICING_PENDING;
+      if (false) {
         const types = R().projectTypes;
         return { text: "On part sur un devis. Quel type de projet ?", chips: Object.values(types).map((x) => x.label) };
       }
@@ -48,7 +51,7 @@ window.Bots = (() => {
       }
       if (has(t, "objection", "cher", "prix", "freelance", "reflechir", "rgpd")) {
         const hit = R().objections.find((o) => o.keys.some((k) => t.includes(norm(k))));
-        if (hit && !has(t, "objection")) return { text: hit.answer, chips: ["Objection client", "Faire un devis"] };
+        if (hit && !has(t, "objection")) return { text: hit.answer, chips: ["Objection client", "Grille tarifaire"] };
         this.flow = { step: "objection", data: {} };
         return { text: "Qu'a dit le client, en quelques mots ?", chips: ["C'est trop cher", "Un freelance le fait moins cher", "Et nos données ?", "On va réfléchir"] };
       }
@@ -113,7 +116,7 @@ window.Bots = (() => {
           const parts = rules.followUps.map(
             (m) => `<h4>${m.when}</h4><p><b>Objet :</b> ${esc(fill(m.subject, vars))}</p><pre>${esc(fill(m.body, vars))}</pre>`
           );
-          return { html: parts.join(""), text: "Voici tes trois relances :", copy: rules.followUps.map((m) => `[${m.when}] ${fill(m.subject, vars)}\n\n${fill(m.body, vars)}`).join("\n\n———\n\n"), chips: ["Faire un devis", "Mail de prospection"] };
+          return { html: parts.join(""), text: "Voici tes trois relances :", copy: rules.followUps.map((m) => `[${m.when}] ${fill(m.subject, vars)}\n\n${fill(m.body, vars)}`).join("\n\n———\n\n"), chips: ["Grille tarifaire", "Mail de prospection"] };
         }
         case "cold-lang": {
           const map = { fr: ["fr", "francais"], es: ["es", "espagnol", "espanol"], it: ["it", "italien"], pt: ["pt", "portugais"] };
@@ -144,7 +147,7 @@ window.Bots = (() => {
         case "objection": {
           this.flow = null;
           const hit = rules.objections.find((o) => o.keys.some((k) => t.includes(norm(k))));
-          return { text: hit ? hit.answer : "Je n'ai pas de règle pour ça. Ajoute-la dans rules.js → objections.", chips: ["Objection client", "Faire un devis"] };
+          return { text: hit ? hit.answer : "Je n'ai pas de règle pour ça. Ajoute-la dans rules.js → objections.", chips: ["Objection client", "Grille tarifaire"] };
         }
       }
       this.flow = null;
@@ -169,13 +172,14 @@ window.Bots = (() => {
         <tfoot><tr><td>Total${d.urgent ? " (urgence +" + Math.round((rules.urgentFactor - 1) * 100) + " %)" : ""}</td><td>${lo.toFixed(1)}–${hi.toFixed(1)} j</td><td>${eur(total[0])} – ${eur(total[1])}</td></tr></tfoot></table>
         <p class="muted">TJM ${rules.tjm} € HT · acompte ${Math.round(rules.deposit * 100)} % : ${eur(total[0] * rules.deposit)} à ${eur(total[1] * rules.deposit)}</p>`;
       const copy = `Devis estimatif — ${d.client}\n` + lines.map(([l, a, b]) => `- ${l} : ${eur(a * rules.tjm * f)} à ${eur(b * rules.tjm * f)}`).join("\n") + `\nTotal HT : ${eur(total[0])} à ${eur(total[1])}`;
-      return { text: `Estimation pour ${d.client} :`, html, copy, chips: ["Faire un devis", "Relances"], saveQuote: { client: d.client, low: total[0], high: total[1] } };
+      return { text: `Estimation pour ${d.client} :`, html, copy, chips: ["Grille tarifaire", "Relances"], saveQuote: { client: d.client, low: total[0], high: total[1] } };
     },
 
     grid() {
+      return PRICING_PENDING;
       const r = R();
       const rows = Object.values(r.projectTypes).map((p) => `<tr><td>${p.label}</td><td>${eur(p.days[0] * r.tjm)} – ${eur(p.days[1] * r.tjm)}</td></tr>`).join("");
-      return { text: `Grille de base (TJM ${r.tjm} € HT, 5 écrans, sans options) :`, html: `<table class="quote"><tbody>${rows}</tbody></table>`, chips: ["Faire un devis"] };
+      return { text: `Grille de base (TJM ${r.tjm} € HT, 5 écrans, sans options) :`, html: `<table class="quote"><tbody>${rows}</tbody></table>`, chips: ["Grille tarifaire"] };
     },
   };
 

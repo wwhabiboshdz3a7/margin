@@ -1,12 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // RÈGLES DES BOTS : grilles de prix, modèles de mails, checklists.
 // Tout ce que disent les bots vient d'ici. Modifiez librement.
-// HYPOTHÈSE : les prix ci-dessous sont des valeurs de départ
-// (marché grands comptes Toulouse / Nouvelle-Aquitaine, HT),
-// à ajuster avec Youssef et Amine.
+// Grille tarifaire en cours de définition : aucun prix ici.
 // ─────────────────────────────────────────────────────────────
 window.RULES = {
-  tjm: 550, // taux journalier moyen HT en euros
+  tjm: 0, // grille tarifaire en cours de définition
 
   // Base par type de projet : [jours mini, jours maxi]
   projectTypes: {

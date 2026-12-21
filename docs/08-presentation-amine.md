@@ -1,6 +1,6 @@
 # Présentation pour Amine : comment marche notre métier
 
-*21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Messaoud ou à Azzedine, ils t'envoient le PDF).*
+*21 décembre 2026. Écrit par Ibrahim pour Amine, à présenter ensemble. Le but : que tu aies tout le vocabulaire et les idées claires avant de parler à un client. Pas besoin de tout retenir ce soir, tu pourras relire ce document quand tu veux (demande « présentation Amine » à Azzedine sur Discord, il t'envoie le PDF).*
 
 ## 1. Pourquoi cette présentation
 
@@ -20,7 +20,7 @@ Amine, tu vas être celui qui parle aux clients. Tu n'as pas besoin de savoir co
 | **PWA** | Une application web qu'on installe sur le téléphone comme une vraie appli, sans passer par l'App Store ni Google Play. | Appli terrain pour des techniciens |
 | **Application bureau** | Un logiciel qu'on installe sur un PC ou un Mac (.exe, .dmg). | Notre propre appli interne |
 | **Solution IA** | Un assistant ou un agent qui lit, trie, rédige, répond, à partir des données du client. | Assistant qui répond aux questions sur 2 000 PDF techniques |
-| **Maintenance au mois** | On garde l'outil en vie : mises à jour, sécurité, petites évolutions. C'est le revenu qui tombe chaque mois. | 800 à 5 000 € HT par mois selon la taille |
+| **Maintenance au mois** | On garde l'outil en vie : mises à jour, sécurité, petites évolutions. C'est le revenu qui tombe chaque mois. | Prix : grille tarifaire en cours de définition |
 
 **La phrase à retenir :** on ne vend pas des pages, on vend du temps gagné et de l'argent économisé.
 
@@ -104,7 +104,7 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 ### Ce que je te demande sur GitHub
 
 - **Tu peux tout lire**, c'est fait pour ça. Les documents de `docs/` sont aussi lisibles sur la page des rapports.
-- **Ne modifie rien toi-même pour l'instant** : un fichier déplacé peut casser un bot ou une mise en ligne. Si tu veux changer un texte, dis-le-moi ou demande-le à Messaoud / Azzedine.
+- **Ne modifie rien toi-même pour l'instant** : un fichier déplacé peut casser un bot ou une mise en ligne. Si tu veux changer un texte, dis-le-moi ou demande-le à Azzedine.
 - **Si tu vois une IA citée comme co-auteur des modifications**, c'est normal : c'est l'IA avec laquelle je code. Je m'en sers aussi pour trier des documents.
 
 ## 6. L'IA : comment elle est fabriquée
