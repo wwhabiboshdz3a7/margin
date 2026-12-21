@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Présentation pour Amine : comment marche notre métier</title>
+<meta name="claude:search" content="Présentation interne d'une agence web : ce qu'elle vend, le vocabulaire technique, la PWA, GitHub, la fabrication d'une IA, les agents et les canaux pour trouver des clients. On la lit en défilant ou en mode diapositives, section par section. Style terminal, fond noir, police mono et accent vert.">
 <meta name="description" content="Présentation d'Ibrahim pour Amine : ce qu'on vend, le vocabulaire technique, la PWA, GitHub, l'IA, les agents et les canaux d'acquisition.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -349,7 +350,7 @@ tools/     nos outils internes (le bot Azzedine, la page des rapports…)
   };
   const on = () => document.body.classList.contains('slides');
   document.getElementById('present').addEventListener('click', start);
-  document.getElementById('print').addEventListener('click', () => print());
+  document.getElementById('print').addEventListener('click', () => { try { print(); } catch (e) {} });
   document.getElementById('prev').addEventListener('click', () => show(cur - 1));
   document.getElementById('next').addEventListener('click', () => show(cur + 1));
   document.getElementById('quit').addEventListener('click', stop);
