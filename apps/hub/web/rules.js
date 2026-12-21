@@ -1,24 +1,37 @@
 // ─────────────────────────────────────────────────────────────
 // RÈGLES DES BOTS : grilles de prix, modèles de mails, checklists.
 // Tout ce que disent les bots vient d'ici. Modifiez librement.
-// HYPOTHÈSE : les prix ci-dessous sont des valeurs de départ
-// (marché grands comptes Toulouse / Nouvelle-Aquitaine, HT),
-// à ajuster avec Youssef et Amine.
+// Prix de la grille du 21 décembre 2026 : docs/09-grille-tarifaire.md.
+// Minimum = nombre de jours de la grille. Les maximums sont des
+// estimations à confirmer avec Youssef.
 // ─────────────────────────────────────────────────────────────
 window.RULES = {
-  tjm: 550, // taux journalier moyen HT en euros
+  tjm: 350, // taux journalier HT en euros
 
   // Base par type de projet : [jours mini, jours maxi]
+  // Le bot prend le premier type dont un mot-clé correspond.
   projectTypes: {
-    vitrine:   { label: "Site vitrine",          days: [5, 10], keys: ["vitrine", "site"] },
-    ecommerce: { label: "Site e-commerce",       days: [15, 30], keys: ["e-commerce", "ecommerce", "boutique"] },
-    appweb:    { label: "Application web métier", days: [25, 60], keys: ["web", "metier", "saas"] },
-    mobile:    { label: "Application mobile",     days: [35, 70], keys: ["mobile", "android", "ios"] },
-    ia:        { label: "Application IA (agent, RAG, automatisation)", days: [30, 80], keys: ["ia", "agent", "rag", "chatbot", "automatisation"] },
+    vitrine:    { label: "Site vitrine",                        days: [4, 7],   keys: ["vitrine", "site"] },
+    ecommerce:  { label: "Boutique en ligne",                   days: [12, 20], keys: ["e-commerce", "ecommerce", "boutique"] },
+    appcomplet: { label: "Appli métier complète",               days: [35, 70], keys: ["complete", "erp", "crm"] },
+    iaopen:     { label: "IA open source chez le client",       days: [20, 35], keys: ["open source", "locale"] },
+    iaagent:    { label: "Agent IA réglé pour le client",       days: [12, 20], keys: ["agent", "automatisation"] },
+    iaapi:      { label: "Assistant IA via clé API",            days: [8, 15],  keys: ["ia", "assistant", "chatbot", "rag"] },
+    mobile:     { label: "Appli mobile (stores)",               days: [25, 45], keys: ["mobile", "android", "ios"] },
+    appweb:     { label: "Appli métier ou PWA, première version", days: [15, 25], keys: ["web", "metier", "pwa", "saas", "appli"] },
   },
 
+  // Affichés dans la grille seulement (pas de devis guidé)
+  fixedPrices: [
+    { label: "Site d'une page", days: 2, from: true },
+    { label: "Diagnostic IA (déduit si le client signe)", days: 2 },
+    { label: "Suivi d'un site, 1 h incluse", monthly: 50 },
+    { label: "Suivi d'une appli, 2 h incluses", monthly: 100 },
+    { label: "Suivi d'une IA, 4 h incluses", monthly: 200 },
+  ],
+
   // Jours ajoutés par page / écran au-delà de 5
-  perExtraScreen: 0.75,
+  perExtraScreen: 0.6,
 
   options: {
     multilingue:  { label: "Multilingue",                 days: [3, 6] },
@@ -28,7 +41,7 @@ window.RULES = {
     sso:          { label: "Connexion entreprise (SSO)",   days: [3, 6] },
     chatbot:      { label: "Assistant IA intégré",         days: [6, 15] },
     rgpd:         { label: "Audit RGPD / AI Act",          days: [2, 5] },
-    maintenance:  { label: "Maintenance 12 mois",          days: [6, 12] },
+    maintenance:  { label: "Maintenance 12 mois",          days: [1.7, 6.9] }, // 50 à 200 € par mois
   },
 
   urgentFactor: 1.25, // livraison en moins de 4 semaines
@@ -80,7 +93,7 @@ window.RULES = {
 
   objections: [
     { keys: ["freelance", "malt", "codeur", "moins cher"], answer: "Mettre en avant la continuité : une équipe de trois, un contrat de maintenance, un interlocuteur unique, et la responsabilité sur le résultat." },
-    { keys: ["cher", "prix", "budget", "trop"], answer: "Proposer un découpage en lots : un premier lot utile en 4 à 6 semaines, le reste ensuite. Rappeler ce que coûte le statu quo (heures perdues × coût horaire)." },
+    { keys: ["cher", "prix", "budget", "trop"], answer: "Enlever des fonctions plutôt que baisser le prix de la journée. Remise de lancement de 20 % pour les 3 premiers clients, contre un témoignage ; plancher 280 € par jour, en dessous on appelle Ibrahim. Proposer aussi un découpage en lots : un premier lot utile en 4 à 6 semaines, le reste ensuite. Rappeler ce que coûte le statu quo (heures perdues × coût horaire)." },
     { keys: ["ia", "risque", "données", "rgpd", "confidentiel"], answer: "Expliquer l'hébergement en Europe ou sur leurs serveurs, les modèles locaux possibles, et proposer l'audit RGPD / AI Act en option." },
     { keys: ["réfléchir", "plus tard", "pas maintenant"], answer: "Demander ce qui manque pour décider et fixer une date de point précise. Puis relance J+7." },
   ],

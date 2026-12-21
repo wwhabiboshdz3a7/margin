@@ -174,7 +174,8 @@ window.Bots = (() => {
 
     grid() {
       const r = R();
-      const rows = Object.values(r.projectTypes).map((p) => `<tr><td>${p.label}</td><td>${eur(p.days[0] * r.tjm)} – ${eur(p.days[1] * r.tjm)}</td></tr>`).join("");
+      const rows = Object.values(r.projectTypes).map((p) => `<tr><td>${p.label}</td><td>${eur(p.days[0] * r.tjm)} – ${eur(p.days[1] * r.tjm)}</td></tr>`).join("")
+        + (r.fixedPrices || []).map((p) => `<tr><td>${p.label}</td><td>${p.monthly ? p.monthly + " € / mois" : (p.from ? "dès " : "") + eur(p.days * r.tjm)}</td></tr>`).join("");
       return { text: `Grille de base (TJM ${r.tjm} € HT, 5 écrans, sans options) :`, html: `<table class="quote"><tbody>${rows}</tbody></table>`, chips: ["Faire un devis"] };
     },
   };

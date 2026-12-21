@@ -68,8 +68,8 @@ a sa propre base.
 - Nom provisoire « Atelier » en attendant la DA.
 - Les deux bots sont Messaoud (commercial) et Azzedine (organisation), d'après
   « Messaoud et Azzedine sont mes agents spécialisés dans l'assistance ».
-- Grille tarifaire de départ : TJM 550 € HT, fourchettes de jours dans `rules.js`.
-  À caler avec vos vrais prix.
+- Prix : 350 € HT par jour, d'après `docs/09-grille-tarifaire.md`. Les jours maximum
+  par projet dans `rules.js` restent des estimations.
 - Pas de synchronisation entre vous trois pour l'instant (voir « Données »).
 - Les applis bureau ne sont pas signées : Windows affichera « Windows a protégé
   votre ordinateur » (cliquer *Informations complémentaires → Exécuter quand même*),
