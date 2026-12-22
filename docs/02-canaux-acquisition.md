@@ -25,10 +25,10 @@
 
 - **Outil principal : Sellbird**, déjà installé sur le PC d'Ibrahim. C'est une plateforme open source de prospection ([github.com/ethanplusai/sellbird](https://github.com/ethanplusai/sellbird), anciennement « Harvey ») qui tourne sur un abonnement Claude ou ChatGPT : elle trouve les entreprises et les décideurs, vérifie les emails, rédige des emails à froid personnalisés, les envoie et traite les réponses. En complément si besoin : un outil de séquences LinkedIn, et des domaines d'envoi séparés du domaine principal, chauffés 2 à 3 semaines avant.
 - **Méthode** : séquences courtes (3 à 4 messages), personnalisées par secteur, avec **une démo concrète** (« voici ce qu'un assistant IA ferait sur vos fiches techniques »). Jamais de pièce jointe au premier email.
-- **International** : messages écrits dans la langue du pays (relus par un natif ou au minimum par Messaoud/Asdin puis vérifiés), pages d'atterrissage en espagnol, portugais, italien.
+- **International** : messages écrits dans la langue du pays (relus par un natif ou au minimum par Messaoud/Azzedine puis vérifiés), pages d'atterrissage en espagnol, portugais, italien.
 - **Attention au droit** : en France, l'email à froid B2B est permis sans consentement préalable si le message concerne la fonction de la personne et contient un lien de désinscription (règle CNIL). **En Espagne et en Italie, c'est beaucoup plus strict** (consentement préalable exigé en principe, sanctions fréquentes). Voir le détail dans [04-etude-marche-europe.md](04-etude-marche-europe.md). En Espagne et en Italie, privilégier LinkedIn, le téléphone et les partenaires locaux.
 - **Objectif de départ [hypothèse]** : 300 contacts / mois, 5 % de réponses, 1 % de rendez-vous qualifiés, soit 3 rendez-vous / mois au début.
-- **Qui** : Asdin prépare les fichiers et les brouillons, Youssef valide et relance, Ibrahim fait les démos.
+- **Qui** : Azzedine prépare les fichiers et les brouillons, Youssef valide et relance, Ibrahim fait les démos.
 
 ## 2. Codeur.com
 
@@ -37,7 +37,7 @@
 - **Coût vérifié** : abonnement prestataire à partir de 31,90 € HT / mois, sans engagement, plus une commission de 4 % sur les projets gagnés et payés via la plateforme (minimum 5 € HT). Source : page tarifs de Codeur.com.
 - **Réalité du marché** : beaucoup de petits budgets et une forte concurrence sur les prix. On s'en sert pour : remplir les trous de planning, obtenir les premières références et avis, et repérer les rares projets IA ou applicatifs sérieux.
 - **Règle** : ne répondre qu'aux projets où l'on peut se différencier (IA, application, intégration). Ne pas descendre sous un taux journalier plancher fixé ensemble.
-- **Qui** : Asdin trie les nouveaux projets chaque jour et prépare un brouillon de réponse ; un humain envoie.
+- **Qui** : Azzedine trie les nouveaux projets chaque jour et prépare un brouillon de réponse ; un humain envoie.
 
 ## 3. Bouche à oreille et parrainage
 

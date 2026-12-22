@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapports de l'agence</title>
+<meta name="claude:search" content="Bibliothèque des rapports de l'agence : présentation du projet, canaux d'acquisition, directions artistiques, étude de marché, aides publiques et guide de prospection. On choisit un rapport dans la liste et on le lit en entier, mis en page. Style horaire suisse, noir et blanc avec un rouge signal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#f2f2f2,#1b1b1b);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{border-top:10px solid var(--line);padding:28px max(16px,calc((100vw - 1240px)/2)) 20px}
+header h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
+header p{margin:8px 0 0;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 16px 64px}
+nav{border-top:3px solid var(--line);align-self:start;position:sticky;top:0}
+nav a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}
+nav b{font-stretch:112%;font-weight:800;font-size:34px;line-height:1}
+nav a[aria-current]{color:var(--red)}
+nav a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+article{border-top:3px solid var(--line);padding-top:8px;max-width:760px}
+article h1{font-stretch:112%;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:16px 0}
+article h2{font-weight:800;font-size:24px;line-height:1.2;margin:36px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+article h3{font-size:19px;margin:24px 0 6px}
+article em:first-child{color:var(--mute)}
+article strong{font-weight:700}
+article a{color:var(--red)}
+article blockquote{margin:16px 0;padding:4px 16px;border-left:4px solid var(--red);background:var(--soft)}
+code{background:var(--soft);padding:1px 4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
+th{font-weight:800}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.tools button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button:focus-visible{outline:3px solid var(--red)}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}nav{position:static;display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}nav a{flex:none;grid-template-columns:auto;border:0;padding:10px 14px 10px 0}nav span{display:none}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Les rapports de l'agence</h1>
+  <p>Ibrahim, Amine et Youssef : tout ce qu'on a posé pour lancer l'agence, à lire ici.</p>
+</header>
+<div class="wrap">
+  <nav id="nav" aria-label="Rapports"></nav>
+  <main><article id="doc"><p>Chargement des rapports depuis GitHub…</p></article>
+    <div class="tools"><button id="copy" type="button">Copier le texte du rapport</button></div>
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+  // lit docs/ en direct sur GitHub : ce qui est poussé apparaît au prochain chargement
+  const REPO = 'wwhabiboshdz3a7/margin';
+  const API = `https://api.github.com/repos/${REPO}/contents/docs`;
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const title = r => r.md.split('\n')[0].replace(/^#+\s*/, '');
+  const nav = document.getElementById('nav'), doc = document.getElementById('doc');
+  let R = [];
+  const load = async () => {
+    try {
+      const list = (await (await fetch(API)).json()).filter(f => f.name.endsWith('.md')).sort((a, b) => a.name.localeCompare(b.name));
+      R = await Promise.all(list.map(async (f, i) => ({ id: 'rapport-' + (i + 1), file: f.name, md: await (await fetch(f.download_url)).text() })));
+    } catch { doc.innerHTML = '<p>Impossible de lire les rapports sur GitHub pour le moment. Réessaie dans une minute.</p>'; return; }
+    if (!R.length) { doc.innerHTML = '<p>Aucun rapport pour l\'instant.</p>'; return; }
+    render();
+  };
+  const render = () => {
+  nav.innerHTML = R.map((r, i) => `<a href="#${r.id}" data-id="${r.id}"><b>${i + 1}</b><span>${esc(title(r))}</span></a>`).join('');
+  // les liens entre rapports (ex. 02-canaux-acquisition.md) restent dans la page
+  show();
+  };
+  const show = () => {
+    if (!R.length) return;
+    const byFile = Object.fromEntries(R.map(r => [r.file, r.id]));
+    const r = R.find(x => '#' + x.id === location.hash) || R[0];
+    doc.innerHTML = DOMPurify.sanitize(marked.parse(r.md));
+    doc.querySelectorAll('a[href]').forEach(a => { const f = a.getAttribute('href'); if (byFile[f]) a.href = '#' + byFile[f]; });
+    doc.querySelectorAll('table').forEach(t => { const d = document.createElement('div'); d.className = 'scroll'; t.before(d); d.append(t); });
+    nav.querySelectorAll('a').forEach(a => a.dataset.id === r.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.title = title(r) + ' · Rapports';
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', show);
+  load();
+  document.getElementById('copy').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(doc.innerText); e.target.textContent = 'Copié'; }
+    catch { e.target.textContent = 'Copie impossible ici'; }
+    setTimeout(() => e.target.textContent = 'Copier le texte du rapport', 2000);
+  });
+}
+</script>
+</body>
+</html>

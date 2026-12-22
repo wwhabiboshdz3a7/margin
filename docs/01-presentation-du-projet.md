@@ -30,13 +30,13 @@ Les sites vitrines ne sont faits que pour des clients déjà dans la maison, ou 
 
 ## 4. L'équipe
 
-### Les humains **[hypothèse sur les rôles d'Amine]**
+### Les trois frères
 
 | Personne | Rôle |
 |---|---|
-| **Ibrahim** | Direction technique. Développement, architecture, IA, pilotage des agents. |
-| **Youssef** | Design (UI/UX, identité de l'agence) et commercial. Il dispose d'un modèle local (Qwen en 8B via Ollama sur sa machine) pour travailler en illimité. |
-| **Amine** | **[À définir]** Proposition : administratif, finance, juridique, suivi des devis et des aides publiques, gestion de la relation client après signature. |
+| **Ibrahim** | Développement. Il construit les applis, l'IA et les agents, livre et garantit la qualité technique. |
+| **Youssef** | Responsable design, avec l'IA : identité de l'agence, maquettes, interfaces. Il travaille avec une IA locale sur sa machine pour produire vite et beaucoup. |
+| **Amine** | Commercial et prospecteur. Il a déjà le vocabulaire de l'informatique : il parle à une DSI ou à un directeur métier, comprend un besoin et le traduit en projet. C'est lui qui ouvre les portes et signe. |
 
 ### Les agents d'Ibrahim
 
@@ -45,7 +45,7 @@ Ibrahim travaille avec cinq agents. Ils ne remplacent pas les humains : ils abso
 | Agent | Type | Rôle dans l'agence |
 |---|---|---|
 | **Messaoud** | Agent assistant | Bras droit d'Ibrahim : recherche, rapports, rédaction de devis et de propositions, organisation. |
-| **Asdin** | Agent assistant | Deuxième assistant spécialisé : préparation de la prospection (fichiers, emails, relances), veille sur les appels d'offres et les aides. **[hypothèse sur la répartition entre Messaoud et Asdin]** |
+| **Azzedine** | Agent assistant | Deuxième assistant spécialisé : préparation de la prospection (fichiers, emails, relances), veille sur les appels d'offres et les aides. |
 | **Jarvis** | Agent vocal | Interface à la voix : points rapides, prise de notes en rendez-vous, compte rendu. Plus tard, éventuellement un premier niveau de réponse téléphonique. |
 | **Lyra** | Bot de développement | Production de code : fonctionnalités, tests, revue. |
 | **Alpha** | Bot de développement | Production de code en parallèle de Lyra : intégrations, scripts, déploiements, maintenance. |
