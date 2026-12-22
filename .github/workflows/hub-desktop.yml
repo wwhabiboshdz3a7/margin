@@ -16,11 +16,11 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-            artifact: atelier-windows
+            artifact: tramontana-windows
             files: apps/hub/desktop/dist/*.exe
           - os: macos-latest
             script: dist:mac
-            artifact: atelier-mac
+            artifact: tramontana-mac
             files: apps/hub/desktop/dist/*.dmg
     runs-on: ${{ matrix.os }}
     defaults:

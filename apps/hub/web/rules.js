@@ -135,5 +135,5 @@ window.RULES = {
     ],
   },
 
-  signature: "L'équipe Atelier",
+  signature: "L'équipe Tramontana",
 };

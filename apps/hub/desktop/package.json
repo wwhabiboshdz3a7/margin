@@ -1,6 +1,6 @@
 {
-  "name": "atelier-desktop",
-  "productName": "Atelier",
+  "name": "tramontana-desktop",
+  "productName": "Tramontana",
   "version": "0.1.0",
   "description": "Poste de l'agence : fichiers clients et bots assistants (Windows et Mac)",
   "main": "main.js",
@@ -13,8 +13,8 @@
     "dist:linux": "npm run copy-web && electron-builder --linux AppImage --publish never"
   },
   "build": {
-    "appId": "fr.agence.atelier",
-    "productName": "Atelier",
+    "appId": "fr.tramontana.hub",
+    "productName": "Tramontana",
     "files": [
       "main.js",
       "web/**/*"

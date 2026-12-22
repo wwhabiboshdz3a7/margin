@@ -1,13 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // IDENTITÉS DE L'APPLI : les 10 directions artistiques du rapport
 // docs/03-directions-artistiques.md, renommées pour l'international
-// (v3, 20 déc. 2026 : chaque DA a sa propre structure), plus « Atelier » (neutre, provisoire).
+// (v3, 20 déc. 2026 : chaque DA a sa propre structure).
+// Nom et DA provisoires retenus le 22 déc. 2026 : Tramontana (choix final : Youssef).
 // Dans l'appli : menu « Identité » pour essayer chaque DA.
 // Quand la DA sera choisie : mettre son id dans DEFAULT ci-dessous
 // (et le nom dans manifest.webmanifest + desktop/package.json).
 // ─────────────────────────────────────────────────────────────
 (() => {
-  const DEFAULT = "atelier";
+  const DEFAULT = "tramontana";
 
   // Petits logos (viewBox 48×48). {a} = couleur d'accent, {i} = couleur du trait.
   const marks = {
@@ -42,22 +43,17 @@
   };
 
   const themes = [
-    D({ id: "atelier", name: "Atelier", tagline: "Le poste de l'agence (provisoire)", idea: "Neutre, en attendant le choix.",
-        bg: "#FFFFFF", ink: "#111111", muted: "#666666", line: "#E2E2E2", card: "#FFFFFF", side: "#F3F3F3", sideInk: "#111111", sl: "1px solid #E2E2E2",
-        accent: "#0050FF", accentInk: "#FFFFFF", btn: "#111111", btnInk: "#FFFFFF", navOn: "#111111", navOnInk: "#FFFFFF",
-        r: "8px", rb: "6px", title: "Hanken Grotesk", body: "Hanken Grotesk", gf: "Hanken+Grotesk:wght@400;600;700" }),
-
+    D({ id: "tramontana", name: "Tramontana", tagline: "Software that moves fast", idea: "Noir et blanc inversé : fond noir profond, texte blanc, filets fins, tout en police mono comme une console.",
+        bg: "#000000", ink: "#F2F2F2", muted: "#8A8A8A", line: "#2E2E2E", card: "#0B0B0B", side: "#000000", sideInk: "#F2F2F2", sl: "1px solid #2E2E2E", dark: true,
+        accent: "#FFFFFF", accentInk: "#000000", btn: "#FFFFFF", btnInk: "#000000", navOn: "#FFFFFF", navOnInk: "#000000",
+        r: "0", rb: "0", title: "IBM Plex Mono", body: "IBM Plex Mono", tw: 600, h1: "2rem", tls: "-0.03em", gf: "IBM+Plex+Mono:wght@400;600",
+        css: `.view.on h1::before{content:"> "}.brand-name::after{content:"_";animation:blink 1.1s steps(1) infinite}` }),
     D({ id: "squadra", name: "Squadra", tagline: "One team, built square", idea: "Noir et blanc pur, comme un plan d'architecte : trame millimétrée, traits noirs épais, angles droits, titres en police de terminal.",
         bg: "#FFFFFF", ink: "#000000", muted: "#555555", line: "#000000", card: "#FFFFFF", side: "#FFFFFF", sideInk: "#000000", sl: "2px solid #000000",
         accent: "#000000", accentInk: "#FFFFFF", btn: "#000000", btnInk: "#FFFFFF", navOn: "#000000", navOnInk: "#FFFFFF",
         r: "0", rb: "0", bw: "2px", img: "linear-gradient(#0000000c 1px,transparent 1px),linear-gradient(90deg,#0000000c 1px,transparent 1px)", size: "24px 24px",
         title: "JetBrains Mono", body: "Hanken Grotesk", tw: 800, h1: "2.2rem", tls: "-0.04em", gf: "JetBrains+Mono:wght@800&family=Hanken+Grotesk:wght@400;600" }),
 
-    D({ id: "tramontana", name: "Tramontana", tagline: "Software that moves fast", idea: "Noir et blanc inversé : fond noir profond, texte blanc, filets fins, tout en police mono comme une console.",
-        bg: "#000000", ink: "#F2F2F2", muted: "#8A8A8A", line: "#2E2E2E", card: "#0B0B0B", side: "#000000", sideInk: "#F2F2F2", sl: "1px solid #2E2E2E", dark: true,
-        accent: "#FFFFFF", accentInk: "#000000", btn: "#FFFFFF", btnInk: "#000000", navOn: "#FFFFFF", navOnInk: "#000000",
-        r: "0", rb: "0", title: "IBM Plex Mono", body: "IBM Plex Mono", tw: 600, h1: "2rem", tls: "-0.03em", gf: "IBM+Plex+Mono:wght@400;600",
-        css: `.view.on h1::before{content:"> "}.brand-name::after{content:"_";animation:blink 1.1s steps(1) infinite}` }),
 
     D({ id: "cotto", name: "Cotto", tagline: "Built to last", idea: "Terre cuite et faïence : barre latérale brique pleine, fond blanc, accent vert majolique, traits épais.",
         bg: "#FFFFFF", ink: "#2A1A12", muted: "#6E5548", line: "#E4D6CC", card: "#FFFFFF", side: "#B4452B", sideInk: "#FFFFFF",

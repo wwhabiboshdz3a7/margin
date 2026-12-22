@@ -2,6 +2,12 @@
 // Les données restent dans le dossier utilisateur de l'appli.
 const { app, BrowserWindow, shell, Menu } = require("electron");
 const path = require("path");
+const fs = require("fs");
+
+// L'appli s'appelait « Atelier » avant : on garde son dossier de données
+// s'il existe, pour ne pas perdre les fichiers déjà déposés.
+const oldData = path.join(app.getPath("appData"), "Atelier");
+if (fs.existsSync(oldData)) app.setPath("userData", oldData);
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -9,8 +15,8 @@ function createWindow() {
     height: 820,
     minWidth: 380,
     minHeight: 560,
-    backgroundColor: "#f6f2ea",
-    title: "Atelier",
+    backgroundColor: "#000000",
+    title: "Tramontana",
     icon: path.join(__dirname, "web", "icons", "icon-512.png"),
     webPreferences: { contextIsolation: true, sandbox: true },
   });

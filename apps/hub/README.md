@@ -1,4 +1,4 @@
-# Atelier — le poste de l'agence (nom provisoire)
+# Tramontana — le poste de l'agence
 
 Une appli pour tout déposer au même endroit (fichiers et dossiers clients, en une fois)
 et pour travailler avec deux **bots assistants à règles** (pas d'IA) :
@@ -26,7 +26,7 @@ des mails des bots. Le choix est gardé sur l'appareil.
 
 Les polices viennent de Google Fonts : hors ligne, l'appli garde les polices du système.
 
-## Quand la DA sera choisie
+## Si Youssef choisit une autre DA
 
 1. `web/brand.js` : mettre son id dans `DEFAULT` (par ex. `"norte"`).
 2. `web/manifest.webmanifest` : `name` et `short_name`.
@@ -52,7 +52,7 @@ cd apps/hub/desktop && npm install && npm start
 
 Chaque push qui touche `apps/hub/` lance le workflow **Appli bureau (Windows + Mac)**.
 Dans l'onglet *Actions* du dépôt, ouvrir le dernier run, section *Artifacts* :
-`atelier-windows` (installeur .exe) et `atelier-mac` (.dmg).
+`tramontana-windows` (installeur .exe) et `tramontana-mac` (.dmg).
 
 On peut aussi construire à la main : `npm run dist:win` sur un PC Windows,
 `npm run dist:mac` sur un Mac.
@@ -65,7 +65,7 @@ a sa propre base.
 
 ## Hypothèses de cette première version (à valider)
 
-- Nom provisoire « Atelier » en attendant la DA.
+- Nom et DA provisoires : **Tramontana** (validé par Ibrahim le 22 déc. 2026). Youssef garde le choix final : le menu Identité garde les 10 DA.
 - Les deux bots sont Messaoud (commercial) et Azzedine (organisation), d'après
   « Messaoud et Azzedine sont mes agents spécialisés dans l'assistance ».
 - Prix : 350 € HT par jour, d'après `docs/09-grille-tarifaire.md`. Les jours maximum
