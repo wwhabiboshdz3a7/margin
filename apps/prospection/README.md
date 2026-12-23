@@ -22,7 +22,7 @@ Construire l'exe soi-même : `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w
 
 Réglages > **IA** > « Où tourne l'IA » :
 
-- **Sur ce PC (Ollama)** : le modèle « agence » par défaut. Carte graphique de 10 Go ou plus conseillée.
+- **Sur ce PC (Ollama)** : le modèle « agence » créé par l'Assistant Qwen, qui choisit le Qwen selon le PC. Avec 12 Go de mémoire vidéo et 32 Go de RAM (PC d'Amine), c'est `qwen3.6:35b` : 35B dont 3B actifs, réparti entre la carte et la RAM. Avec une carte de 8 Go, il marche encore mais plus lentement ; `qwen3.5:9b` tient alors entièrement dans la carte. Si le modèle des réglages n'est pas installé, l'outil prend le meilleur Qwen présent. Le modèle reste chargé 30 minutes entre deux prospects.
 - **En ligne** : adresse de l'API (jusqu'à `/v1`), clé et modèle. Par défaut OpenRouter avec `qwen/qwen4-35b-a3b`. Le nom de l'entreprise, le contact et un extrait de son site partent chez l'hébergeur. L'outil demande à OpenRouter d'écarter ceux qui collectent les données. Mettre une limite de dépense sur la clé.
 
 Comparatif et prix : [docs/11-choix-ia.md](../../docs/11-choix-ia.md). La clé est rangée en clair dans `donnees`, comme le mot de passe de la boîte.
