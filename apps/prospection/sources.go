@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -198,91 +197,6 @@ func ChercherOSM(r RechercheOSM) ([]*Prospect, error) {
 		})
 	}
 	return out, nil
-}
-
-// ---------- Import CSV (export LinkedIn, fichier acheté, liste faite à la main) ----------
-
-var csvColonnes = map[string]string{
-	"entreprise": "entreprise", "societe": "entreprise", "société": "entreprise", "company": "entreprise", "empresa": "entreprise", "azienda": "entreprise",
-	"pays": "pays", "country": "pays",
-	"ville": "ville", "city": "ville",
-	"secteur": "secteur", "industry": "secteur",
-	"site": "site", "site web": "site", "website": "site", "url": "site",
-	"contact": "contact", "nom": "contact", "name": "contact",
-	"fonction": "fonction", "poste": "fonction", "title": "fonction", "job title": "fonction",
-	"email": "email", "e-mail": "email", "mail": "email",
-	"consentement": "consentement", "consent": "consentement",
-	"preuve": "preuve",
-}
-
-func ImporterCSV(text, paysDefaut string) ([]*Prospect, error) {
-	text = strings.TrimPrefix(text, "\ufeff")
-	first := strings.SplitN(text, "\n", 2)[0]
-	r := csv.NewReader(strings.NewReader(text))
-	if strings.Count(first, ";") > strings.Count(first, ",") {
-		r.Comma = ';' // Excel en français
-	}
-	r.FieldsPerRecord = -1
-	rows, err := r.ReadAll()
-	if err != nil {
-		return nil, err
-	}
-	if len(rows) < 2 {
-		return nil, fmt.Errorf("le fichier n'a pas de lignes après l'en-tête")
-	}
-	idx := map[string]int{}
-	for i, h := range rows[0] {
-		if k, ok := csvColonnes[strings.ToLower(strings.TrimSpace(h))]; ok {
-			idx[k] = i
-		}
-	}
-	if _, ok := idx["entreprise"]; !ok {
-		return nil, fmt.Errorf("colonne « entreprise » introuvable (en-têtes reconnus : entreprise, pays, ville, secteur, site, contact, fonction, email, consentement, preuve)")
-	}
-	get := func(row []string, k string) string {
-		if i, ok := idx[k]; ok && i < len(row) {
-			return strings.TrimSpace(row[i])
-		}
-		return ""
-	}
-	var out []*Prospect
-	for _, row := range rows[1:] {
-		if get(row, "entreprise") == "" {
-			continue
-		}
-		c := strings.ToLower(get(row, "consentement"))
-		p := &Prospect{
-			Entreprise: get(row, "entreprise"), Pays: strings.ToUpper(firstNonEmpty(get(row, "pays"), paysDefaut, "FR")),
-			Ville: get(row, "ville"), Secteur: get(row, "secteur"), SiteWeb: get(row, "site"),
-			Contact: get(row, "contact"), Fonction: get(row, "fonction"), Email: get(row, "email"),
-			Consentement:       c == "oui" || c == "yes" || c == "si" || c == "sí" || c == "sim" || c == "1" || c == "true",
-			PreuveConsentement: get(row, "preuve"),
-			Source:             "Import CSV",
-		}
-		if len(p.Pays) > 2 {
-			p.Pays = codePays(p.Pays)
-		}
-		out = append(out, p)
-	}
-	return out, nil
-}
-
-func codePays(s string) string {
-	switch strings.ToLower(s) {
-	case "france":
-		return "FR"
-	case "espagne", "spain", "españa", "espana":
-		return "ES"
-	case "italie", "italy", "italia":
-		return "IT"
-	case "portugal":
-		return "PT"
-	case "belgique", "belgium":
-		return "BE"
-	case "andorre", "andorra":
-		return "AD"
-	}
-	return strings.ToUpper(s)
 }
 
 func firstNonEmpty(v ...string) string {

@@ -42,6 +42,7 @@
     <button data-act="approuver" class="ok">Approuver</button>
     <button data-act="rejeter">Rejeter</button>
     <button data-act="remettre">Remettre à relire</button>
+    <button data-act="repondre" title="Pour ceux qui ont répondu : l'IA propose une réponse, à relire">Réponses IA</button>
     <button data-act="supprimer" class="danger">Supprimer</button>
   </div>
   <div class="split">
@@ -78,12 +79,22 @@
         <label>Objet de la relance<input id="d-robjet"></label>
         <label>Relance<textarea id="d-rcorps" rows="6"></textarea></label>
       </details>
-      <p class="muted small">Le pied de page légal (identité, origine des données, désinscription) est ajouté automatiquement à l'envoi.</p>
+      <p class="muted small">Le pied de page légal (identité, origine des données, désinscription) est ajouté à l'envoi, sauf si le mail importé a déjà le sien.</p>
       <div class="bar">
         <button id="d-save">Enregistrer</button>
         <button id="d-redo" title="Relire le site et réécrire avec l'IA">Réécrire avec l'IA</button>
         <span class="grow"></span>
         <button id="d-approve" class="ok">Enregistrer et approuver</button>
+      </div>
+      <div id="d-rep" class="consent hidden">
+        <h2>Sa réponse</h2>
+        <p id="d-reponse" class="citation"></p>
+        <label>Notre réponse (relire avant d'envoyer)<textarea id="d-brouillon" rows="7"></textarea></label>
+        <div class="bar">
+          <button id="d-rep-ia">Brouillon avec l'IA</button>
+          <span class="grow"></span>
+          <button id="d-rep-envoyer" class="ok">Envoyer la réponse</button>
+        </div>
       </div>
       <div class="bar">
         <button id="d-desinscrire" class="ghost small">Marquer désinscrit</button>
@@ -138,7 +149,7 @@
 
     <form class="card" id="form-csv">
       <h2>Importer un fichier</h2>
-      <p class="muted">CSV (Excel : Enregistrer sous &gt; CSV). En-têtes reconnus : entreprise, pays, ville, secteur, site, contact, fonction, email, consentement, preuve.</p>
+      <p class="muted">CSV (Excel : Enregistrer sous &gt; CSV). En-têtes reconnus : entreprise, pays, ville, secteur, site, contact, fonction, email, score, note, statut, objet, corps, relance, consentement, preuve. Les exports de Sellbird marchent tels quels, mails déjà écrits compris (gardés sans réécriture), ainsi que sa liste « ne jamais écrire ».</p>
       <input type="file" name="fichier" accept=".csv,text/csv">
       <label>Pays par défaut<select name="pays"><option>FR</option><option>ES</option><option>IT</option><option>PT</option></select></label>
       <button type="submit">Importer</button>
@@ -151,7 +162,10 @@
   <div class="cards">
     <div class="card">
       <h2>Envoi automatique</h2>
+      <p id="envoi-coupe" class="alerte hidden">L'envoi est coupé : rien ne peut partir. Pour l'ouvrir, cocher « Autoriser l'envoi » dans Réglages, une fois le feu vert donné.</p>
       <p id="envoi-resume"></p>
+      <p id="envoi-plan"></p>
+      <ul id="envoi-boites" class="small"></ul>
       <p id="envoi-etat" class="big"></p>
       <div class="bar">
         <button id="btn-lancer" class="ok big">Lancer l'envoi</button>
@@ -213,6 +227,7 @@
         <label>Heure de fin<input name="heure_fin" type="number" min="1" max="24"></label>
         <label>Relance après (jours, 0 = aucune)<input name="jours_relance" type="number" min="0"></label>
         <label>Pays où le consentement est exigé<input name="pays_consentement" placeholder="ES, IT"></label>
+        <label class="check"><input type="checkbox" name="envoi_autorise"> Autoriser l'envoi (coupé par défaut)</label>
       </div>
       <p class="muted small">Boîte neuve : commencer à 10 à 20 par jour pendant 2 à 3 semaines (avec un service de préchauffage), puis monter à 30 à 50.</p>
     </div>

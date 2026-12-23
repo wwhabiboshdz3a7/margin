@@ -51,10 +51,12 @@ func apiChat(cfg *Config, system, user string) (string, error) {
 		return "", fmt.Errorf("%w : l'adresse de l'API doit commencer par https://", errIA)
 	}
 	req := map[string]any{
-		"model":           cfg.APIModele,
-		"messages":        []ollamaMsg{{"system", system}, {"user", user}},
-		"temperature":     0.5,
-		"response_format": map[string]string{"type": "json_object"},
+		"model":       cfg.APIModele,
+		"messages":    []ollamaMsg{{"system", system}, {"user", user}},
+		"temperature": 0.5,
+	}
+	if !cfg.sansJSON {
+		req["response_format"] = map[string]string{"type": "json_object"}
 	}
 	if base.Hostname() == "openrouter.ai" { // options propres à OpenRouter
 		req["reasoning"] = map[string]bool{"enabled": false}
@@ -105,14 +107,17 @@ func apiChat(cfg *Config, system, user string) (string, error) {
 }
 
 func ollamaChat(cfg *Config, system, user string) (string, error) {
-	body, _ := json.Marshal(map[string]any{
+	req := map[string]any{
 		"model":    cfg.Modele,
 		"messages": []ollamaMsg{{"system", system}, {"user", user}},
 		"stream":   false,
-		"format":   "json",
 		"think":    false,
 		"options":  map[string]any{"temperature": 0.5, "num_ctx": 8192},
-	})
+	}
+	if !cfg.sansJSON {
+		req["format"] = "json"
+	}
+	body, _ := json.Marshal(req)
 	res, err := ollamaClient.Post(strings.TrimRight(cfg.OllamaURL, "/")+"/api/chat", "application/json", bytes.NewReader(body))
 	if err != nil {
 		return "", fmt.Errorf("%w : Ollama ne répond pas (%v), lancer d'abord l'assistant Qwen / l'appli Ollama", errIA, err)

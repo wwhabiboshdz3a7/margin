@@ -4,3 +4,5 @@ node_modules/
 .env.*
 *.log
 __pycache__/
+apps/prospection/donnees/
+apps/prospection/Prospection.exe

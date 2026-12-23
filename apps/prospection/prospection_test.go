@@ -17,10 +17,11 @@ import (
 
 func TestImporterCSVExcelFrancais(t *testing.T) {
 	csv := "\ufeffSociété;Pays;Email;Consentement;Preuve\nAcme;Espagne;info@acme.es;oui;salon 2026\nBeta;;contact@beta.fr;;\n;;;\n"
-	ps, err := ImporterCSV(csv, "FR")
+	res, err := ImporterCSV(csv, "FR")
 	if err != nil {
 		t.Fatal(err)
 	}
+	ps := res.Prospects
 	if len(ps) != 2 {
 		t.Fatalf("2 lignes attendues, %d", len(ps))
 	}

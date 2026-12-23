@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"regexp"
@@ -169,14 +170,49 @@ func analyserMessage(m MessageRecu) string {
 		return "auto"
 	}
 	// On ne lit que le début de la réponse, pas l'email cité en dessous (qui contient notre « STOP »).
-	t := m.Texte
+	if estDesinscription(m.Objet + "\n" + debutReponse(m.Texte)) {
+		return "desinscrit"
+	}
+	return "repondu"
+}
+
+func debutReponse(t string) string {
 	for _, cut := range []string{"\n>", "\nLe ", "\nOn ", "\nEl ", "\nIl ", "\nEm ", "\n-----", "\nDe :", "\nFrom:", "\nDe:"} {
 		if i := strings.Index(t, cut); i > 0 {
 			t = t[:i]
 		}
 	}
-	if estDesinscription(m.Objet + "\n" + t) {
-		return "desinscrit"
+	return t
+}
+
+var reBoundary = regexp.MustCompile(`(?m)^--[^\s]+\s*$`)
+
+// texteReponse : la réponse lisible, sans l'email cité ni les en-têtes MIME, limitée à 2 000 caractères.
+func texteReponse(m MessageRecu) string {
+	t := strings.ReplaceAll(m.Texte, "\r\n", "\n")
+	if strings.Contains(t, "Content-Type:") { // multipart : on garde la partie texte
+		parts := reBoundary.Split(t, -1)
+		for _, p := range parts {
+			if strings.Contains(strings.ToLower(p), "text/plain") {
+				if i := strings.Index(p, "\n\n"); i >= 0 {
+					t = p[i+2:]
+				}
+				if strings.Contains(strings.ToLower(p), "quoted-printable") {
+					if b, err := io.ReadAll(quotedprintable.NewReader(strings.NewReader(t))); err == nil {
+						t = string(b)
+					}
+				}
+				break
+			}
+		}
+	} else if strings.Contains(t, "=\n") || strings.Contains(t, "=C3=") {
+		if b, err := io.ReadAll(quotedprintable.NewReader(strings.NewReader(t))); err == nil {
+			t = string(b)
+		}
 	}
-	return "repondu"
+	t = strings.TrimSpace(debutReponse(t))
+	if len(t) > 2000 {
+		t = t[:2000]
+	}
+	return t
 }

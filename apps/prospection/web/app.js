@@ -37,6 +37,7 @@ $$("nav button").forEach(b => b.addEventListener("click", () => {
   $$("nav button").forEach(x => x.classList.toggle("on", x === b));
   $$(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
   if (b.dataset.tab === "reglages") fillConfig();
+  if (b.dataset.tab === "envoi") renderPlan();
 }));
 
 // ---------- état ----------
@@ -69,8 +70,10 @@ function renderRows() {
     fp.replaceChildren(el("option", {value: "", text: "Tous les pays"}), ...pays.map(c => el("option", {value: c, text: c})));
     fp.value = v;
   }
-  const rows = filtered();
+  const tous = filtered(), MAX = 300;
+  const rows = tous.slice(0, MAX);
   const tb = $("#rows"); tb.replaceChildren();
+  if (tous.length > MAX) tb.append(el("tr", {}, el("td", {colspan: "7", class: "muted", text: `${MAX} premiers sur ${tous.length} (les meilleurs scores) : filtrer pour voir les autres. Les actions s'appliquent à tous ceux du filtre.`})));
   for (const p of rows) {
     const cb = el("input", {type: "checkbox"}); cb.checked = sel.has(p.id);
     cb.addEventListener("click", e => { e.stopPropagation(); cb.checked ? sel.add(p.id) : sel.delete(p.id); selInfo(); });
@@ -109,6 +112,7 @@ $$("[data-act]").forEach(b => b.addEventListener("click", async () => {
   if (act === "approuver" && ids.length > 1 && !confirm(`Approuver ${ids.length} prospect(s) ? Leurs emails partiront au prochain envoi.`)) return;
   try {
     await api("/api/action", {action: act, ids});
+    if (act === "repondre") toast("L'IA rédige les réponses : à relire dans chaque fiche avant d'envoyer.");
     if (act === "preparer") toast(`Préparation de ${ids.length} prospect(s) lancée : l'IA travaille sur ce PC, comptez 20 s à 1 min chacun.`);
     sel.clear(); refresh();
   } catch (e) { toast(e.message, true); }
@@ -119,10 +123,12 @@ const F = {entreprise: "d-entreprise", pays: "d-pays", ville: "d-ville", secteur
   score: "d-score", contact: "d-contact", fonction: "d-fonction", email: "d-email", note: "d-note", objet: "d-objet",
   corps: "d-corps", relance_objet: "d-robjet", relance_corps: "d-rcorps", preuve_consentement: "d-preuve"};
 
-function openDetail(id, keep) {
-  const p = S.prospects.find(x => x.id === id);
-  if (!p) { $("#detail").classList.add("hidden"); cur = null; return; }
+async function openDetail(id, keep) {
+  if (!S.prospects.some(x => x.id === id)) { $("#detail").classList.add("hidden"); cur = null; return; }
   if (!keep && dirty && cur !== id && !confirm("Abandonner les modifications non enregistrées ?")) return;
+  let p;
+  try { p = await api("/api/prospect/" + id); } catch (e) { return; }  // la liste n'a pas les textes longs
+  if (keep && (dirty || cur !== id)) return;  // modifié ou changé de fiche pendant le chargement
   cur = id; dirty = false;
   $("#detail").classList.remove("hidden");
   $("#d-titre").textContent = p.entreprise;
@@ -131,6 +137,10 @@ function openDetail(id, keep) {
   $("#d-consent").classList.toggle("hidden", !p.consentement_requis);
   $("#d-emailetat").textContent = ETAT_EMAIL[p.email_etat] || "";
   $("#d-source").textContent = [p.taille, p.source && "Source : " + p.source, p.site_web].filter(Boolean).join(" · ");
+  const rep = p.reponse || p.statut === "repondu";
+  $("#d-rep").classList.toggle("hidden", !rep);
+  $("#d-reponse").textContent = p.reponse || "(la réponse est dans la boîte mail)";
+  $("#d-brouillon").value = p.reponse_brouillon || "";
   const a = $("#d-alerte");
   const msg = p.erreur || (!p.peut_partir && ["approuve", "pret"].includes(p.statut) ? p.bloque : "");
   a.textContent = msg; a.classList.toggle("hidden", !msg);
@@ -162,6 +172,15 @@ $("#d-redo").addEventListener("click", async () => {
   try { if (dirty) await save(); await api("/api/action", {action: "preparer", ids: [cur]}); toast("Réécriture lancée…"); } catch (e) { toast(e.message, true); }
 });
 $("#d-desinscrire").addEventListener("click", async () => { await api("/api/action", {action: "desinscrire", ids: [cur]}); refresh(); });
+$("#d-rep-ia").addEventListener("click", async () => {
+  try { await api("/api/action", {action: "repondre", ids: [cur]}); toast("L'IA rédige une réponse…"); dirty = false; } catch (e) { toast(e.message, true); }
+});
+$("#d-rep-envoyer").addEventListener("click", async () => {
+  const texte = $("#d-brouillon").value.trim();
+  if (!texte) return toast("Écrire la réponse d'abord", true);
+  if (!confirm("Envoyer cette réponse maintenant ?")) return;
+  try { await api("/api/repondre", {id: cur, texte}); toast("Réponse envoyée"); dirty = false; refresh(); } catch (e) { toast(e.message, true); }
+});
 $("#d-repondu").addEventListener("click", async () => { await api("/api/action", {action: "repondu", ids: [cur]}); refresh(); });
 
 // ---------- trouver ----------
@@ -192,7 +211,21 @@ $("#form-csv").addEventListener("submit", async e => {
 });
 
 // ---------- envoi ----------
+async function renderPlan() {
+  try {
+    const pl = await api("/api/plan");
+    let t = `${pl.prets} mail(s) prêt(s) à partir` + (pl.relances ? ` et ${pl.relances} relance(s) à venir` : "") +
+      ` · ${pl.boites.length} boîte(s), environ ${pl.par_jour} par jour ouvré`;
+    if (pl.fin) t += ` · fin estimée le ${pl.fin} (${pl.jours_ouvres} jour(s) ouvré(s))`;
+    const r = Object.entries(pl.raisons);
+    if (r.length) t += " · bloqués : " + r.map(([k, n]) => `${n} (${k})`).join(", ");
+    $("#envoi-plan").textContent = t;
+    $("#envoi-boites").replaceChildren(...pl.boites.map(b => el("li", {text: `${b.de} : ${b.aujourdhui} / ${b.limite} aujourd'hui`})));
+  } catch (e) { /* rien */ }
+}
 function renderEnvoi() {
+  $("#envoi-coupe").classList.toggle("hidden", !!S.config.envoi_autorise);
+  if ($("#tab-envoi").classList.contains("on")) renderPlan();
   const n = s => S.prospects.filter(p => p.statut === s).length;
   const ok = S.prospects.filter(p => p.statut === "approuve" && p.peut_partir).length;
   $("#envoi-resume").textContent = `${n("approuve")} approuvé(s) dont ${ok} prêt(s) à partir · ${n("pret")} à relire · ` +
@@ -202,7 +235,7 @@ function renderEnvoi() {
     e += " · prochaine étape à " + new Date(S.envoi.prochain).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
   $("#envoi-etat").textContent = e;
   $("#btn-lancer").disabled = S.envoi.actif; $("#btn-arreter").disabled = !S.envoi.actif;
-  const ordre = ["FR", "ES", "IT", "PT"];
+  const ordre = ["FR", "IE", "ES", "IT", "PT"];
   $("#regles").replaceChildren(...Object.keys(S.regles).sort((x, y) => ordre.indexOf(x) - ordre.indexOf(y)).map(k => el("li", {text: S.regles[k]})));
   $("#journal").replaceChildren(...S.journal.slice().reverse().map(l =>
     el("li", {}, el("time", {text: new Date(l.t).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}), l.msg)));
@@ -220,6 +253,7 @@ function fillConfig() {
   for (const inp of $$("input,textarea,select", f)) {
     if (!inp.name) continue;
     const v = inp.name === "boites" ? (c.boites || []).map(b => `${b.de} ${b.mdp}`).join("\n") : c[inp.name];
+    if (inp.type === "checkbox") { inp.checked = !!v; continue; }
     inp.value = Array.isArray(v) ? v.join(", ") : (v ?? "");
   }
   montrerIA();
@@ -232,7 +266,7 @@ async function saveCfg() {
   const c = {};
   for (const inp of $$("input,textarea,select", $("#form-cfg"))) {
     if (!inp.name) continue;
-    c[inp.name] = inp.type === "number" ? parseInt(inp.value || "0", 10) : inp.value;
+    c[inp.name] = inp.type === "checkbox" ? inp.checked : inp.type === "number" ? parseInt(inp.value || "0", 10) : inp.value;
   }
   c.boites = c.boites.split("\n").map(l => l.trim().match(/^(\S+@\S+)\s+(.+)$/)).filter(Boolean)
     .map(m => ({de: m[1], mdp: m[2].replace(/\s+/g, "")})); // Gmail affiche le mot de passe d'application par blocs de 4

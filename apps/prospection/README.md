@@ -67,9 +67,30 @@ Résumé, pas un avis juridique :
 - **Rythme** : limite par jour, pause aléatoire entre deux emails, envoi seulement du lundi au vendredi aux heures de bureau du pays du prospect. En cas d'erreur du serveur d'envoi, l'envoi s'arrête au lieu d'insister.
 - Rien ne part sans avoir été **approuvé** à la main, et un prospect déjà contacté n'est jamais réécrit ni recontacté.
 
-## Fichier CSV
+## Importer des mails déjà écrits (Sellbird ou autre)
 
-Séparateur `;` (Excel en français) ou `,`. En-têtes reconnus : `entreprise` (obligatoire), `pays`, `ville`, `secteur`, `site`, `contact`, `fonction`, `email`, `consentement` (oui/non), `preuve`. Les doublons (même SIREN, même email, ou même nom dans le même pays) sont ignorés. Onglet Réglages > *Exporter les prospects (CSV)* pour tout récupérer.
+Onglet **Trouver > Importer un fichier**. Pour envoyer depuis un autre PC une liste préparée ailleurs (par exemple 2 000 prospects irlandais préparés avec Sellbird), il suffit du fichier CSV : l'outil garde les mails **tels quels**, sans IA ni réécriture.
+
+- Séparateur `;` (Excel en français) ou `,`. Colonnes reconnues (en français ou telles que Sellbird les exporte) : `entreprise` / `company_name`, `email`, `contact` ou `first_name` + `last_name`, `fonction` / `title`, `pays` / `country`, `ville`, `secteur` / `industry`, `site` / `website`, `score` (sur 100 ou de 0 à 1), `note` / `raison` / `personalization`, `statut` / `status`, `objet` / `subject`, `corps` / `body` / `mail complet`, `relance_objet`, `relance`, `email_status`, `consentement`, `preuve`.
+- **Statut** : `approved` arrive approuvé, un brouillon arrive « à relire », et tout ce qui a déjà été contacté (`sent`, `contacted`, `replied`…) n'est jamais renvoyé ni relancé d'ici. `opted_out` va dans la liste « ne jamais écrire ».
+- **Adresse** : `verified` passe, `risky` passe aussi, `guess` (adresse devinée) est bloquée tant qu'elle n'est pas corrigée, `invalid` est bloquée. Sans `email_status`, le domaine est vérifié juste avant l'envoi.
+- **Pied légal** : si le mail importé contient déjà la désinscription (« reply STOP », « unsubscribe »…), il part tel quel ; sinon l'outil ajoute le sien, dans la langue du pays.
+- La liste « ne jamais écrire » de Sellbird (`sellbird-never-email.csv`, colonnes `kind`, `value`) s'importe de la même façon et bloque ces adresses et domaines.
+- **Doublons** : un même email n'est jamais importé deux fois. Deux personnes d'une même entreprise sont gardées, mais un seul mail part par entreprise (même domaine) et par jour.
+
+Le fichier de prospects ne va jamais dans GitHub : il reste sur le PC, avec les données de l'outil.
+
+## Envoi coupé par défaut
+
+Rien ne peut partir tant que la case **Réglages > Autoriser l'envoi** n'est pas cochée : le bouton « Lancer l'envoi » et l'envoi des réponses sont refusés. L'onglet Envoi montre avant cela le plan : combien de mails sont prêts, combien partent par jour avec les boîtes réglées (5 boîtes à 25 = 125 par jour ouvré) et la date de fin estimée.
+
+## Réponses des prospects
+
+Quand un prospect répond, l'outil garde le début de sa réponse dans sa fiche (filtre « Ont répondu »). **Brouillon avec l'IA** propose une réponse (avec l'IA choisie dans Réglages : Qwen sur le PC ou une clé compatible OpenAI) ; on la relit, on la corrige, puis **Envoyer la réponse** l'envoie depuis la même boîte, dans le même fil. Le bouton « Réponses IA » de la liste prépare les brouillons de toutes les réponses reçues d'un coup. L'IA ne répond jamais seule.
+
+## Fichier CSV : export
+
+Réglages > *Exporter les prospects (CSV)* pour tout récupérer.
 
 ## Organisation du code
 
@@ -82,5 +103,7 @@ Séparateur `;` (Excel en français) ou `,`. En-têtes reconnus : `entreprise` (
 | `compliance.go` | Règles par pays, pied de page légal, mots de désinscription |
 | `mailer.go` | Construction des emails et envoi SMTP (465 ou STARTTLS) |
 | `imap.go` | Lecture des réponses, désinscriptions et rebonds |
+| `import.go` | Import CSV (dont exports Sellbird avec mails déjà écrits, liste « ne jamais écrire ») |
+| `reponse.go` | Réponses : brouillon par l'IA, envoi dans le même fil, plan d'envoi |
 | `campagne.go` | Boucle d'envoi : rythme, limite, heures de bureau, relances |
 | `web/` | Interface (HTML/CSS/JS sans dépendance, embarquée dans l'exe) |
