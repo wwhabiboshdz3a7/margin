@@ -35,4 +35,4 @@ Le texte est toujours noir sur ciel, jamais blanc : le contraste serait trop fai
 
 - Le site : [apps/site](../apps/site/)
 - L'appli interne : identité « Tramontana » dans `apps/hub/web/brand.js`. Les 9 autres identités restent dans le menu.
-- Pas encore : les PDF de `docs/` et l'espace d'Amine, qui gardent l'ancien style.
+- Pas encore : les PDF de `docs/`, qui ont un style neutre, et l'espace d'Amine, qui garde l'ancien.
