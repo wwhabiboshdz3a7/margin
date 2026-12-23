@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace Amine</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0a0a0a;--panel:#141414;--ink:#e8e8e8;--mute:#8d8d8d;--line:#2a2a2a;--acc:#5fd77a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+a{color:var(--acc)}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.in{max-width:1000px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--line);padding:36px 0 28px}
+.prompt{color:var(--mute);font-size:14px;margin:0 0 12px}
+.prompt b{color:var(--acc);font-weight:600}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 12px}
+.lead{color:var(--mute);max-width:640px;margin:0}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:24px}
+.go a{display:block;border:1px solid var(--ink);padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px}
+.go a:hover{background:var(--ink);color:var(--bg)}
+.go b{display:block;color:var(--acc)}
+.go a:hover b{color:var(--bg)}
+.go span{font-size:13px;color:var(--mute)}
+.go a:hover span{color:var(--bg)}
+section{padding:40px 0;border-bottom:1px dashed var(--line)}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px}
+h2::before{content:"$ ";color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 20px}
+h3{font-size:16px;margin:0 0 6px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px}
+.card p{margin:0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px;margin:0}
+dl div{border-bottom:1px solid var(--line);padding:8px 0}
+dt{font-weight:700;color:#fff}
+dd{margin:0;color:var(--ink)}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:6px 0}
+li::marker{color:var(--acc)}
+strong{color:#fff}
+.say{border-left:2px solid var(--acc);padding:4px 0 4px 14px;margin:10px 0}
+.say b{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.files a{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}
+.files a:hover strong{color:var(--acc)}
+.files span{color:var(--mute);font-size:14px}
+.btn{display:inline-block;background:var(--acc);color:#000;font-weight:700;padding:12px 18px;text-decoration:none;min-height:44px;margin:4px 8px 4px 0}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+code{background:var(--panel);padding:1px 6px;border:1px solid var(--line)}
+footer{color:var(--mute);font-size:13px;padding:28px 0 48px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="in">
+<p class="prompt"><b>agence</b>:~$ ./bienvenue amine</p>
+<h1>Salam Amine.</h1>
+<p class="lead">Tout ce qu'il te faut pour démarrer, au même endroit : l'essentiel de la présentation en 5 minutes de lecture, tes documents, notre appli, les 10 identités possibles de l'agence et le lien pour parler à Azzedine.</p>
+<nav class="go" aria-label="Accès rapides">
+<a href="#presentation"><b>Présentation</b><span>l'essentiel, en court</span></a>
+<a href="#documents"><b>Documents</b><span>guide, rapports, PDF</span></a>
+<a href="appli/"><b>Appli de l'agence</b><span>fichiers, bots, identité</span></a>
+<a href="#da"><b>Identité</b><span>les 10 propositions</span></a>
+<a href="#discord"><b>Discord</b><span>parler à Azzedine</span></a>
+</nav>
+</div>
+</header>
+
+<main>
+<section id="presentation">
+<div class="in">
+<h2>Ton rôle</h2>
+<p class="sub">Toi tu ouvres les portes et tu signes. Moi je construis. Youssef fait le design.</p>
+<div class="grid">
+<div class="card"><h3>Toi, Amine</h3><p>Tu trouves les clients, tu comprends leur besoin et tu le transformes en projet signé.</p></div>
+<div class="card"><h3>Ibrahim</h3><p>Le code, l'IA, les agents, la mise en ligne. Une question trop technique ? « Je note, mon associé vous répond sous 24 h. »</p></div>
+<div class="card"><h3>Youssef</h3><p>L'identité de l'agence, les maquettes et les écrans, avec l'IA.</p></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="in">
+<h2>Ce qu'on vend</h2>
+<p class="sub">On ne vend pas des pages, on vend du temps gagné et de l'argent économisé. Les prix : la grille tarifaire est en cours de définition, on en parle en réunion.</p>
+<dl>
+<div><dt>Sites</dt><dd>Des sites qui rapportent, pas des vitrines pas chères.</dd></div>
+<div><dt>Applications</dt><dd>Logiciels sur mesure : stocks, devis, plannings, espace client.</dd></div>
+<div><dt>PWA</dt><dd>Une appli web qu'on installe sur le téléphone, sans App Store. Un seul code pour iPhone, Android et ordinateur, donc moins cher.</dd></div>
+<div><dt>Solutions IA</dt><dd>Assistants et agents qui lisent, trient, rédigent et répondent à partir des données du client.</dd></div>
+<div><dt>Maintenance au mois</dt><dd>On garde l'outil en vie. C'est le revenu qui tombe chaque mois : chaque projet doit y mener.</dd></div>
+</dl>
+</div>
+</section>
+
+<section>
+<div class="in">
+<h2>Les mots à connaître</h2>
+<p class="sub">Ceux qu'un DSI va employer en rendez-vous.</p>
+<dl>
+<div><dt>Front-end / back-end</dt><dd>Ce que l'utilisateur voit / la partie cachée qui calcule et stocke.</dd></div>
+<div><dt>API et clé API</dt><dd>La porte qui fait parler deux logiciels, et le badge secret qui l'ouvre.</dd></div>
+<div><dt>Hébergement, domaine</dt><dd>Le serveur où vit l'outil, et son adresse (agence.fr).</dd></div>
+<div><dt>Intégration, ERP, CRM</dt><dd>Brancher notre outil sur ceux du client : gestion (ERP), clients et ventes (CRM).</dd></div>
+<div><dt>GitHub, dépôt, commit</dt><dd>Là où vit notre code avec tout son historique ; un commit = une modification enregistrée.</dd></div>
+<div><dt>MVP, POC</dt><dd>Première version utile ; démo qui prouve que l'idée marche avant le gros projet.</dd></div>
+<div><dt>TJM, devis</dt><dd>Prix d'une journée. Devis = jours x TJM + options.</dd></div>
+<div><dt>TMA, SLA</dt><dd>Maintenance au mois, et le délai de correction garanti.</dd></div>
+<div><dt>RGPD, SSO</dt><dd>Loi sur les données (« hébergées en Europe ») ; connexion avec le compte de l'entreprise.</dd></div>
+</dl>
+</div>
+</section>
+
+<section>
+<div class="in">
+<h2>L'IA en 30 secondes</h2>
+<p class="sub">On ne fabrique pas de modèle : on choisit le bon, on l'adapte et on construit l'outil autour.</p>
+<div class="grid">
+<div class="card"><h3>Un modèle</h3><p>Un programme entraîné des mois sur des milliards de textes. Seuls les grands laboratoires peuvent le faire, ça coûte des millions.</p></div>
+<div class="card"><h3>Un agent</h3><p>Un modèle + un rôle + des consignes + une mémoire + des outils. Messaoud et Azzedine sont des agents.</p></div>
+<div class="card"><h3>Nos 3 façons</h3><p>IA open source installée chez le client (ses données ne sortent pas), nos propres agents, ou un grand modèle branché par clé API.</p></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="in">
+<h2>Trouver les clients</h2>
+<p class="sub">Dans cet ordre.</p>
+<ol>
+<li><strong>Email à froid</strong> : ton canal principal. Des décideurs nommés, entreprises de 50 salariés et plus, une démo concrète. Envoi depuis un domaine secondaire chauffé avant.</li>
+<li><strong>Codeur.com</strong> : premiers projets, premiers avis, trésorerie.</li>
+<li><strong>Bouche-à-oreille</strong> : après chaque livraison, un témoignage et deux contacts.</li>
+</ol>
+<p>Attention : en <strong>Espagne et en Italie</strong>, l'email à froid demande un consentement préalable. Là-bas, téléphone et partenaires d'abord.</p>
+</div>
+</section>
+
+<section>
+<div class="in">
+<h2>Réponses toutes prêtes</h2>
+<div class="grid">
+<div class="say"><b>« Vous êtes combien ? »</b>Trois associés, et une équipe d'agents IA qui fait le volume. Tout est relu par un humain.</div>
+<div class="say"><b>« Où sont nos données ? »</b>En Europe, ou chez vous si vous préférez une IA installée sur vos serveurs.</div>
+<div class="say"><b>« Pourquoi pas ChatGPT ? »</b>Il ne connaît ni vos documents ni vos outils. On construit l'assistant qui les connaît.</div>
+<div class="say"><b>« Ça coûte combien ? »</b>Ça dépend du périmètre : on commence par une démo ou un diagnostic pour chiffrer juste.</div>
+</div>
+</div>
+</section>
+
+<section id="documents">
+<div class="in">
+<h2>Tes documents</h2>
+<p class="sub">À ouvrir quand tu veux.</p>
+<div class="files">
+<a href="06-guide-prospection.html"><strong>Guide de prospection</strong><span>par où commencer, la boîte d'envoi, l'outil</span></a>
+<a href="08-presentation-amine.pdf"><strong>Présentation complète (PDF)</strong><span>la version longue de cette page</span></a>
+</div>
+</div>
+</section>
+
+<section id="appli">
+<div class="in">
+<h2>L'appli de l'agence</h2>
+<p class="sub">Nos fichiers, deux assistants intégrés (relances, mails de prospection, objections, organisation) et les 10 identités possibles de l'agence. Pas encore de devis : la grille tarifaire est en cours de définition.</p>
+<a class="btn" href="appli/">Ouvrir l'appli</a>
+<p>Sur ton téléphone : ouvre-la, puis « Ajouter à l'écran d'accueil ». C'est une PWA, exactement ce qu'on vend. Ce que tu y enregistres reste sur ton appareil.</p>
+</div>
+</section>
+
+<section id="da">
+<div class="in">
+<h2>L'identité de l'agence</h2>
+<p class="sub">10 propositions de nom et de direction artistique. C'est Youssef qui choisit, tu peux lui donner ton avis. Tu peux aussi les essayer en direct dans l'appli, menu Identité.</p>
+<img src="10-da.jpg" alt="Les 10 directions artistiques en cartes : Squadra, Tramontana, Cotto, Cobalto, Basalto, Norte, Arco, Ardesia, Officina et Nervura, chacune avec ses couleurs et ses polices." width="1010" height="1140" style="width:100%;height:auto;border:1px solid var(--line)" loading="lazy">
+<dl style="margin-top:20px">
+<div><dt>Tramontana</dt><dd>Le vent du nord, des Pyrénées à Rome. « Software that moves fast »</dd></div>
+<div><dt>Cotto</dt><dd>La terre cuite, la brique de Toulouse. « Built to last »</dd></div>
+<div><dt>Cobalto</dt><dd>Le bleu cobalt, profond et premium. « Deep tech, clear results »</dd></div>
+<div><dt>Squadra</dt><dd>L'équerre et l'équipe, en italien. « One team, built square »</dd></div>
+<div><dt>Basalto</dt><dd>La roche volcanique, le socle. « Rock-solid foundations »</dd></div>
+<div><dt>Norte</dt><dd>Le nord, en espagnol et portugais. « We point the way »</dd></div>
+<div><dt>Arco</dt><dd>L'arche, le pont entre le métier et l'IA. « Bridging business and AI »</dd></div>
+<div><dt>Ardesia</dt><dd>L'ardoise, une pierre qui protège. « Secure by design »</dd></div>
+<div><dt>Officina</dt><dd>L'atelier où on fabrique les outils. « Where tools get made »</dd></div>
+<div><dt>Nervura</dt><dd>La nervure d'une voûte ou d'une aile d'avion. « The structure behind your tools »</dd></div>
+</dl>
+</div>
+</section>
+
+<section id="discord">
+<div class="in">
+<h2>Parler à Azzedine</h2>
+<p class="sub">Sur notre serveur Discord GROUPE BUISNESS, salon #général.</p>
+<a class="btn" id="discord-link" href="https://discord.com/app">Ouvrir Discord</a>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>Dans #général</h3><p>Écris <code>@Azzedine</code> suivi de ta question. Essaie : <code>@Azzedine présentation Amine</code>, <code>@Azzedine guide prospection</code>, <code>@Azzedine rapports</code>.</p></div>
+<div class="card"><h3>En privé</h3><p>Clique sur le nom d'<strong>Azzedine</strong> dans la liste des membres, puis « Envoyer un message ». Il te répond en privé, pour toutes tes questions sur l'agence, la prospection et les mails.</p></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer><div class="in">Espace réservé à l'équipe. Une question : demande à Ibrahim.</div></footer>
+</body>
+</html>
