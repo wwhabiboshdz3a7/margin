@@ -19,8 +19,11 @@ une fois le modèle téléchargé.
 |---|---|---|
 | 40 Go et plus | `qwen4` (35B, 3B actifs) | 37 Go |
 | 20 à 39 Go (RTX 3090/4090/5090) | `qwen3.8:27b` | 18 Go |
-| 10 à 19 Go (dont la RX 7700 XT de Youssef, 12 Go) | `qwen3.5:9b` | ~6 Go |
+| 8 à 19 Go **et** carte + RAM ≥ 40 Go (ex. 12 Go de VRAM + 32 Go de RAM) | `qwen3.6:35b` (35B, 3B actifs, réparti entre carte et RAM) | 24 Go |
+| 8 à 19 Go, moins de RAM | `qwen3.5:9b` | ~7 Go |
 | moins / carte non détectée | `qwen3:8b` | ~5 Go |
+
+`qwen3.6:35b` est un modèle « MoE » : 35 milliards de paramètres, mais seulement 3 milliards travaillent à chaque mot. Il déborde de la carte graphique sur la RAM et reste rapide, avec une qualité d'écriture bien meilleure que le 9B. S'il est trop lent sur un PC (carte de 8 Go par exemple), forcer `-Modele qwen3.5:9b`, qui tient entièrement dans la carte.
 
 « Qwen 3.7 » n'existe pas sur Ollama. Les versions actuelles sont qwen3.5, 3.6, 3.8 et qwen4.
 

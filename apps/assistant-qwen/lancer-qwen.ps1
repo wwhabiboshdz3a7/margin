@@ -91,11 +91,18 @@ if ($vramGo -eq 0) {
 if ($vramGo -gt 0) { Ok ("Carte graphique : " + ("$nomGpu " -replace "^ $", "") + "$vramGo Go de mémoire vidéo") }
 else { Alerte "Mémoire vidéo non détectée. Petit modèle par défaut (forçable avec -Modele)." }
 
+# Mémoire vive : un modèle « MoE » (35B dont 3B actifs) peut se répartir entre carte graphique et RAM
+# et rester rapide, car seule une petite partie travaille à chaque mot.
+$ramGo = 0
+try { $ramGo = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch { }
+if ($ramGo -gt 0) { Ok "Mémoire vive : $ramGo Go" }
+
 if (-not $Modele) {
-    if     ($vramGo -ge 40) { $Modele = "qwen4" ;        $ctx = 65536 }
-    elseif ($vramGo -ge 20) { $Modele = "qwen3.8:27b" ;  $ctx = 32768 }
-    elseif ($vramGo -ge 10) { $Modele = "qwen3.5:9b" ;   $ctx = 32768 }
-    else                    { $Modele = "qwen3:8b" ;     $ctx = 16384 }
+    if     ($vramGo -ge 40)                                  { $Modele = "qwen4" ;        $ctx = 65536 }
+    elseif ($vramGo -ge 20)                                  { $Modele = "qwen3.8:27b" ;  $ctx = 32768 }
+    elseif ($vramGo -ge 8 -and ($vramGo + $ramGo) -ge 40)    { $Modele = "qwen3.6:35b" ;  $ctx = 16384 }  # ex. 12 Go de VRAM + 32 Go de RAM
+    elseif ($vramGo -ge 8)                                   { $Modele = "qwen3.5:9b" ;   $ctx = 16384 }
+    else                                                     { $Modele = "qwen3:8b" ;     $ctx = 16384 }
 } else { $ctx = 32768 }
 Ok "Modèle choisi : $Modele"
 
