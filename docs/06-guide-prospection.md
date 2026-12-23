@@ -64,7 +64,7 @@ Règles : relire chaque chiffre, nom et date ; ne jamais inventer de référence
 ## Installer l'outil de prospection (Windows)
 
 1. **IA locale** : double-cliquer `Assistant-Agence.exe` (dossier qwen-youssef). Il installe Ollama et le modèle « agence ». Carte AMD : pilote Radeon à jour d'abord.
-2. **Prospection.exe** : envoyé par Ibrahim, ou GitHub > Actions > workflow « Prospection » > Artifacts. Le mettre dans `Documents\Prospection`.
+2. **Prospection.exe** : demande-le à Ibrahim. Le mettre dans `Documents\Prospection`.
 3. **Lancer** : double-clic ; si Windows bloque : *Informations complémentaires* > *Exécuter quand même*. La page s'ouvre sur `http://127.0.0.1:8765`. Laisser la fenêtre noire ouverte.
 4. **Réglages** : agence, signataire, adresse postale, signature, offre. Boîte IONOS : SMTP `smtp.ionos.fr` 587, IMAP `imap.ionos.fr` 993, identifiant = adresse complète. Puis *Tester l'IA*, *Tester SMTP*, *M'envoyer un test*.
 5. **Trouver** : grandes entreprises et ETI de France par département, villes d'Espagne/Italie/Portugal, ou CSV.
@@ -75,6 +75,6 @@ Espagne et Italie : consentement préalable obligatoire même en B2B, l'outil bl
 
 ## Sellbird
 
-Sellbird fait la même chose en plus complet : il trouve aussi les décideurs par leur nom, gère les réponses et a un tableau de bord. Tu l'installes avec Ibrahim en partage d'écran : c'est la mission 4 de ta liste. En attendant, commence avec notre outil. Voir [les missions](10-missions-amine.md).
+Sellbird fait la même chose en plus complet : il trouve aussi les décideurs par leur nom, gère les réponses et a un tableau de bord. Tu l'installes avec Ibrahim en partage d'écran : c'est la mission 4 de ta liste. En attendant, commence avec notre outil. Écris « mes missions » à Azzedine pour la revoir.
 
 Sources : codeur.com/pages/tarifs-codeur-com, ionos.com/mail, trulyinbox.com/pricing, github.com/ethanplusai/sellbird. Pas un avis juridique.

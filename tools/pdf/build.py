@@ -1,4 +1,4 @@
-"""Transforme un document de docs/ en PDF A4, dans le style Tramontana.
+"""Transforme un document de docs/ en PDF A4.
 Usage : python3 tools/pdf/build.py docs/10-missions-amine.md
 Nécessite : Chrome, et pip install markdown"""
 import html, os, re, shutil, subprocess, sys, tempfile
@@ -6,10 +6,9 @@ from pathlib import Path
 
 import markdown
 
-DEPOT = "https://github.com/wwhabiboshdz3a7/margin/blob/main"
 CSS = """
-@page{size:A4;margin:15mm 15mm 17mm;@bottom-right{content:counter(page) "/" counter(pages);font:8pt monospace}}
-body{margin:0;color:#111;font:10pt/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@page{size:A4;margin:15mm 15mm 17mm;@bottom-right{content:counter(page) "/" counter(pages);font:8pt Helvetica,Arial,sans-serif}}
+body{margin:0;color:#111;font:10.5pt/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
 .top{background:#0a0a0a;color:#fff;padding:7mm 8mm;margin-bottom:6mm;-webkit-print-color-adjust:exact}
 .top p{margin:0;font-size:9pt;color:#bbb}
 h1{font-size:19pt;line-height:1.2;margin:1.5mm 0 0}
@@ -26,12 +25,8 @@ src = Path(sys.argv[1])
 titre, corps = src.read_text(encoding="utf-8").split("\n", 1)
 titre = titre.lstrip("# ").strip()
 corps = markdown.markdown(corps, extensions=["tables", "fenced_code", "sane_lists"])
-# Dans un PDF, un lien vers un fichier du dépôt doit pointer vers GitHub.
-racine = Path(__file__).resolve().parents[2]
-def lien(m):
-    cible = (src.resolve().parent / m[1]).resolve().relative_to(racine).as_posix()
-    return f'href="{DEPOT}/{cible}"'
-corps = re.sub(r'href="(?!https?:|#|mailto:)([^"]*)"', lien, corps)
+# Amine et Youssef n'ont pas GitHub : d'un lien vers le dépôt, on garde seulement le texte.
+corps = re.sub(r'<a href="(?!https?:|mailto:)[^"]*">(.*?)</a>', r"\1", corps)
 page_html = (f'<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>{html.escape(titre)}</title><style>{CSS}</style>'
              f'<div class="top"><p>Tramontana</p><h1>{html.escape(titre)}</h1></div>{corps}</html>')
 

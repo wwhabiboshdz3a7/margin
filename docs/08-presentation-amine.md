@@ -101,11 +101,12 @@ clients/   un dossier par client : clients/<nom-client>/<projet>/
 tools/     nos outils internes (le bot Azzedine, la page des rapports…)
 ```
 
-### Ce que je te demande sur GitHub
+### Et toi, dans tout ça ?
 
-- **Tu peux tout lire**, c'est fait pour ça. Les documents de `docs/` sont aussi lisibles sur la page des rapports.
-- **Ne modifie rien toi-même pour l'instant** : un fichier déplacé peut casser un bot ou une mise en ligne. Si tu veux changer un texte, dis-le-moi ou demande-le à Azzedine.
-- **Si tu vois une IA citée comme co-auteur des modifications**, c'est normal : c'est l'IA avec laquelle je code. Je m'en sers aussi pour trier des documents.
+- **Tu n'as pas besoin de compte GitHub.** C'est moi qui range tout dedans.
+- **Pour lire un document**, demande-le à Azzedine sur Discord : « rapports » pour la liste, « rapport 9 » pour en recevoir un.
+- **Pour savoir ce qui a changé**, écris-lui « quoi de neuf ». Il lit toujours la dernière version.
+- **Pour changer un texte**, dis-le-moi.
 
 ## 6. L'IA : comment elle est fabriquée
 

@@ -2,7 +2,7 @@
 à partir des rapports du dépôt (docs/). Aucun secret ici : le token est lu
 dans tools/messaoud-local/.env ou la variable DISCORD_BOT_TOKEN.
 Bot Discord distinct de Messaoud, donc les deux tournent en même temps."""
-import asyncio, json, os, re, subprocess
+import asyncio, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 import discord
@@ -70,9 +70,23 @@ def save_state(s):
     STATE.write_text(json.dumps(s, indent=2))
 
 
+def sources():
+    """Ce qu'Azzedine lit : les documents, le README et les fiches clients.
+    Pas tools/ : ses guides techniques sont pour Ibrahim."""
+    clients = [f for f in sorted((REPO / "clients").rglob("*.md")) if "_modele" not in f.parts]
+    return sorted(DOCS.glob("*.md")) + [REPO / "README.md"] + clients
+
+
+def nouveautes(n=8):
+    """Les derniers changements du dépôt, une ligne chacun."""
+    r = subprocess.run(["git", "-C", str(REPO), "log", "--no-merges", f"-{n * 2}", "--date=format:%d/%m", "--format=%ad : %s"],
+                       capture_output=True, text=True)
+    return [l for l in r.stdout.splitlines() if "claude" not in l.lower()][:n]
+
+
 def chunks():
     out = []
-    for f in sorted(DOCS.glob("*.md")):
+    for f in sources():
         for part in re.split(r"\n(?=#{1,3} )", f.read_text()):
             if part.strip():
                 out.append((f.name, part.strip()))
@@ -104,12 +118,14 @@ def ask_model(person, question):
     memory = MEMORY.read_text() if MEMORY.exists() else ""
     if len(memory) > 6000:  # garde le socle du début et les dernières notes
         memory = memory[:3000] + "\n…\n" + memory[-3000:]
+    git_pull()
     context = retrieve(question, limit=4500)
+    recents = "\n".join(nouveautes(5))
     r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
         "model": MODEL, "stream": False, "keep_alive": "4h", "options": {"num_ctx": 8192},
         "messages": [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": f"Mémoire du projet (prioritaire sur les rapports) :\n{memory}\n\nExtraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
+            {"role": "user", "content": f"Mémoire du projet (prioritaire sur les rapports) :\n{memory}\n\nDerniers changements du dépôt :\n{recents}\n\nExtraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
         ]})
     r.raise_for_status()
     return r.json()["message"]["content"].strip()[:1900]
@@ -125,14 +141,44 @@ def presentation(first_name=None):
     return parts, [f for f in files if f.exists()]
 
 
-def git_pull():
-    subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], capture_output=True)
+CODE = Path(__file__).read_bytes()   # version du bot en cours
+_dernier_pull = 0.0
+
+
+def git_pull(attente=30):
+    """Récupère la dernière version du dépôt, au plus une fois toutes les `attente` secondes."""
+    global _dernier_pull
+    if time.monotonic() - _dernier_pull < attente and _dernier_pull:
+        return
+    _dernier_pull = time.monotonic()
+    try:
+        # sans terminal, git ne doit jamais attendre un mot de passe
+        r = subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], capture_output=True, text=True, timeout=30,
+                           stdin=subprocess.DEVNULL, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        if r.returncode:
+            print("Dépôt pas à jour :", r.stderr.strip()[:300])
+    except subprocess.TimeoutExpired:
+        print("Dépôt pas à jour : GitHub ne répond pas")
+
+
+def nouveau_code():
+    """Vrai si le dépôt contient une nouvelle version valide de ce bot."""
+    code = Path(__file__).read_bytes()
+    if code == CODE:
+        return False
+    try:
+        compile(code, __file__, "exec")
+        return True
+    except (SyntaxError, ValueError) as e:
+        print("Nouvelle version du bot ignorée :", e)
+        return False
 
 
 intents = discord.Intents.default()
 intents.message_content = True
 client = discord.Client(intents=intents)
 state = load_state()
+en_cours = set()   # messages en train de recevoir une réponse
 
 
 async def send_welcome(channel, first_name=None, mention=None):
@@ -147,6 +193,9 @@ async def send_welcome(channel, first_name=None, mention=None):
 async def pull_loop():
     while True:
         await asyncio.to_thread(git_pull)
+        if nouveau_code() and not en_cours:
+            print("Nouvelle version du bot : redémarrage")
+            os.execv(sys.executable, [sys.executable, *sys.argv])
         await asyncio.sleep(600)
 
 
@@ -192,6 +241,10 @@ async def on_message(msg):
         state["welcomed"].append(user)
         save_state(state)
         return
+    if re.fullmatch(r"(quoi de neuf|nouveaut[ée]s?|du nouveau) *\??", text, re.I):
+        await asyncio.to_thread(git_pull)
+        await msg.channel.send("Les derniers changements :\n" + "\n".join(f"- {l}" for l in nouveautes()))
+        return
     reports = sorted(DOCS.glob("*.md"))
     if re.fullmatch(r"rapports?", text, re.I):
         lines = [f"**{i}.** {f.read_text().splitlines()[0].lstrip('# ')}" for i, f in enumerate(reports, 1)]
@@ -222,12 +275,15 @@ async def on_message(msg):
         return
     if not text:
         return
+    en_cours.add(msg.id)
     async with msg.channel.typing():
         try:
             answer = await asyncio.to_thread(ask_model, PEOPLE[user], text)
         except Exception as e:
             print("Erreur modèle :", e)
             answer = "Désolé, je n'arrive pas à réfléchir pour l'instant. Réessaie dans une minute."
+        finally:
+            en_cours.discard(msg.id)
     await msg.reply(answer)
 
 

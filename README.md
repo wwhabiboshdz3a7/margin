@@ -4,13 +4,11 @@ Dépôt de l'agence d'Ibrahim, Amine et Youssef : documents, outils et projets c
 
 **On fait** des sites, des applications et des solutions d'IA sur mesure pour les entreprises, depuis Toulouse.
 
-## Par où commencer
+## Qui s'en sert
 
-| Tu es | Lis d'abord |
-|---|---|
-| **Amine** | [Tes missions](docs/10-missions-amine.md), puis le [guide de prospection](docs/06-guide-prospection.md) |
-| **Youssef** | [Les directions artistiques](docs/03-directions-artistiques.md) et [l'IA sur ton PC](apps/assistant-qwen/) |
-| **Ibrahim** | [Où en est le projet](docs/12-etat-du-projet.md) |
+- **Ibrahim** travaille ici. Commencer par [où en est le projet](docs/12-etat-du-projet.md).
+- **Azzedine et Messaoud** lisent la dernière version de `main` : tout ce qui est fusionné, ils le savent.
+- **Amine et Youssef** n'ont pas de compte GitHub. Ils demandent les documents à Azzedine sur Discord : « rapports », « rapport 9 », « guide prospection », « mes missions », « quoi de neuf ».
 
 ## Documents
 
