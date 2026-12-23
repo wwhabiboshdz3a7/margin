@@ -18,6 +18,7 @@ Dépôt de l'agence d'Ibrahim, Youssef et Amine : documents internes et projets 
 
 ```
 docs/      documents internes de l'agence
+apps/      nos outils ; apps/tableau est le tableau de l'agence, en ligne avec Cloudflare
 clients/   un dossier par client : clients/<nom-client>/<projet>/
 ```
 

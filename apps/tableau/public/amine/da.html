@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Les 20 DA de Tramontana</title>
+<link rel="icon" href="/icone.svg">
+<link rel="stylesheet" href="polices-da.css">
+<link rel="stylesheet" href="da.css">
+</head>
+<body>
+<header class="tete">
+  <p><a href="index.html">Retour au dashboard</a></p>
+  <h1>20 DA pour Tramontana</h1>
+  <p class="intro">Le même accueil, habillé de 20 façons. Ouvre-les en grand, garde tes préférées, puis compare-les côte à côte.</p>
+  <div class="barre"><button type="button" id="toutes" aria-pressed="true">Les 20</button><button type="button" id="gardees" aria-pressed="false">Mes préférées (<span>0</span>)</button></div>
+</header>
+<main id="grille"></main>
+<dialog id="grand" aria-labelledby="nom"><div class="scene"></div><footer><button type="button" id="avant">Précédente</button><div><h2 id="nom"></h2><p id="idee"></p></div><button type="button" id="choix"></button><button type="button" id="apres">Suivante</button><button type="button" id="fermer">Fermer</button></footer></dialog>
+<script src="/synchro.js" data-cles="tramontana-da"></script>
+<script src="manche.js"></script>
+<script src="da.js"></script>
+</body>
+</html>
