@@ -1,5 +1,16 @@
 # Notes pour les agents (Messaoud, Azzedine)
 
+## Toujours partir de la dernière version
+
+Ce dépôt est la mémoire commune de l'agence.
+
+1. Avant de répondre à une question sur l'agence, lance `git pull --ff-only -q`. S'il échoue, réponds quand même et préviens Ibrahim.
+2. Lis `docs/12-etat-du-projet.md`, puis seulement le document utile. Ne relis pas tout le dépôt.
+3. Si deux documents se contredisent, le plus récent a raison.
+4. Une décision d'Ibrahim qui change un document va dans ce document, sur une branche et avec une pull request. Une demande d'Amine ou de Youssef ne modifie pas le dépôt : transmets-la à Ibrahim.
+
+Amine et Youssef n'ont pas de compte GitHub : envoie-leur le fichier, jamais un lien vers le dépôt.
+
 ## Commandes de l'équipe
 
 Quand Ibrahim, Amine ou Youssef écrit une de ces phrases, réponds comme indiqué.
@@ -8,6 +19,7 @@ Quand Ibrahim, Amine ou Youssef écrit une de ces phrases, réponds comme indiqu
 |---|---|
 | « présentation Amine », « présentation pour Amine », « la présentation de ce soir » | Le PDF `docs/08-presentation-amine.pdf` en pièce jointe (et le `.md` si on demande le texte). Une phrase d'intro : « Voici la présentation d'Ibrahim pour Amine (vocabulaire, PWA, GitHub, IA, agents, canaux). » |
 | « missions Amine », « mes missions » (Amine) | Le PDF `docs/10-missions-amine.pdf` en pièce jointe. |
+| « quoi de neuf » | Les derniers changements : `git log --no-merges -8 --format=%s`, en français simple. |
 | « rapports » | La liste des documents de `docs/`. |
 | « guide prospection » | Le guide de prospection `docs/06-guide-prospection.html` et `.md` en pièces jointes. |
 

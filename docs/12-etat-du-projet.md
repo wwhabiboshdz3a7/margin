@@ -18,12 +18,13 @@ L'agence a son offre, ses prix, ses outils et un nom provisoire, **Tramontana**.
 | Outil de prospection maison | [apps/prospection](../apps/prospection/) : IA locale ou clé en ligne |
 | IA locale | [apps/assistant-qwen](../apps/assistant-qwen/) pour Windows |
 | Sellbird | Installé sur le Mac d'Ibrahim, validation à la main |
-| Azzedine | Répond sur Discord à partir de ces documents |
+| Azzedine et Messaoud | Lisent la dernière version de ces documents |
 | Documents pour Amine | [Guide](06-guide-prospection.md), [présentation](08-presentation-amine.md), [missions](10-missions-amine.md) |
 
 ## Ce qui est en cours
 
 - **Prospection en Irlande** : 235 entreprises trouvées au 22 décembre, premiers mails validés, recherche élargie à 8 autres villes.
+- **Style de Tramontana** : le style « terminal » est abandonné, le [nouveau](13-direction-artistique.md) attend l'avis d'Ibrahim et de Youssef.
 - **Boîtes d'envoi** : 5 ou 6 boîtes à brancher.
 - **Appels d'offres** : 3 marchés à l'étude, limites les 15, 18 et 22 janvier.
 

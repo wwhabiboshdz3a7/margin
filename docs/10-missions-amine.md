@@ -18,10 +18,10 @@
 C'est l'appli de gestion de stocks. C'est notre premier client possible et notre première référence.
 
 1. Appelle ton contact et propose deux créneaux, sur place ou en visio.
-2. Pendant le rendez-vous, pose les questions du [guide de prospection](06-guide-prospection.md) : le stock, comment ils font aujourd'hui, qui utilise l'outil, les fonctions, les logiciels à relier, le délai et le budget.
+2. Pendant le rendez-vous, pose les questions du guide de prospection (écris « guide prospection » à Azzedine) : le stock, comment ils font aujourd'hui, qui utilise l'outil, les fonctions, les logiciels à relier, le délai et le budget.
 3. Demande à voir leur fichier ou leur cahier actuel. Une photo suffit.
 4. Ne donne pas de prix ferme. Dis : « On vous envoie une proposition chiffrée sous 48 heures. »
-5. Le jour même, envoie tes notes à Ibrahim, même en vrac. Il chiffre avec la [grille tarifaire](09-grille-tarifaire.md).
+5. Le jour même, envoie tes notes à Ibrahim, même en vrac. Il chiffre avec la grille tarifaire (« rapport 9 »).
 
 ## 2. Les infos de ton PC
 
@@ -33,22 +33,22 @@ Ouvre le Gestionnaire des tâches (Ctrl + Maj + Échap), onglet **Performance**.
 
 ## 3. Installer l'IA
 
-Il y a deux façons de faire. Le détail est dans le [comparatif des IA](11-choix-ia.md).
+Il y a deux façons de faire. Pour le détail, écris « rapport 11 » à Azzedine.
 
 **D'abord la clé en ligne.** Elle marche sur n'importe quel PC et coûte quelques centimes.
 
 1. Ibrahim te donne une clé à ton nom, avec une limite de dépense.
-2. Ouvre `Prospection.exe`, onglet Réglages, partie **IA**. Choisis « En ligne » et colle la clé.
+2. Ouvre `Prospection.exe` (Ibrahim te l'envoie), onglet Réglages, partie **IA**. Choisis « En ligne » et colle la clé.
 3. Clique sur **Tester l'IA**.
 
 **Ensuite l'IA sur ton PC, si ta carte a 10 Go ou plus.** Elle est gratuite et rien ne sort de chez toi. C'est elle qu'on utilise pour les documents des clients.
 
-1. Double-clique sur `Assistant-Agence.exe`. Il installe tout et choisit le modèle selon ta carte.
+1. Double-clique sur `Assistant-Agence.exe` (Ibrahim te l'envoie). Il installe tout et choisit le modèle selon ta carte.
 2. Avec une carte AMD, mets d'abord le pilote Radeon à jour.
 
 ## 4. Installer Sellbird
 
-Sellbird trouve les entreprises, repère qui décide, vérifie l'adresse, écrit le mail et suit les réponses. Suis le [guide d'installation](../tools/sellbird/README.md) avec Ibrahim en partage d'écran. Il fera les clés et les réglages avec toi.
+Sellbird trouve les entreprises, repère qui décide, vérifie l'adresse, écrit le mail et suit les réponses. Tu l'installes avec Ibrahim en partage d'écran : il a le guide, et vous faites les clés et les réglages ensemble.
 
 - Prends une **zone différente de celle d'Ibrahim**. Il prospecte l'Irlande. La proposition : la France, avec Toulouse, Pau et la Nouvelle-Aquitaine. Comme ça, personne ne reçoit deux mails de nous.
 - Garde la **validation à la main**. Rien ne part sans ton clic.

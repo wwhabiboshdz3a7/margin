@@ -46,6 +46,8 @@ ANTHROPIC_AUTH_TOKEN=la-clé-openrouter
 ANTHROPIC_API_KEY=
 ```
 
+**Inferway** propose aussi le format attendu (`/v1/messages`). L'adresse serait `https://api.inferway.ai`, mais ce n'est pas testé, et ses conditions restreignent les messages non sollicités. À garder pour des essais sans envoi : voir le [comparatif](../../docs/11-choix-ia.md).
+
 **C. Ollama** :
 
 ```
