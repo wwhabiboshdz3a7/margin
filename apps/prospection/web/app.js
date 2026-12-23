@@ -217,15 +217,20 @@ $("#btn-arreter").addEventListener("click", async () => { await api("/api/envoi/
 // ---------- réglages ----------
 function fillConfig() {
   const f = $("#form-cfg"), c = S.config;
-  for (const inp of $$("input,textarea", f)) {
+  for (const inp of $$("input,textarea,select", f)) {
     if (!inp.name) continue;
     const v = inp.name === "boites" ? (c.boites || []).map(b => `${b.de} ${b.mdp}`).join("\n") : c[inp.name];
     inp.value = Array.isArray(v) ? v.join(", ") : (v ?? "");
   }
+  montrerIA();
 }
+function montrerIA() {
+  for (const d of $$("[data-ia]")) d.hidden = d.dataset.ia !== $("#form-cfg [name=ia]").value;
+}
+$("#form-cfg [name=ia]").addEventListener("change", montrerIA);
 async function saveCfg() {
   const c = {};
-  for (const inp of $$("input,textarea", $("#form-cfg"))) {
+  for (const inp of $$("input,textarea,select", $("#form-cfg"))) {
     if (!inp.name) continue;
     c[inp.name] = inp.type === "number" ? parseInt(inp.value || "0", 10) : inp.value;
   }

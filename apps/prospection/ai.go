@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -16,6 +18,90 @@ var ollamaClient = &http.Client{Timeout: 6 * time.Minute}
 type ollamaMsg struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
+}
+
+// errIA : l'IA est injoignable ou mal réglée, inutile d'essayer les prospects suivants.
+var errIA = errors.New("IA indisponible")
+
+// iaChat pose une question à l'IA choisie dans les réglages.
+func iaChat(cfg *Config, system, user string) (string, error) {
+	if cfg.IA == IAAPI {
+		return apiChat(cfg, system, user)
+	}
+	return ollamaChat(cfg, system, user)
+}
+
+// nomIA dit quelle IA est réglée, pour les messages.
+func nomIA(cfg *Config) string {
+	if cfg.IA == IAAPI {
+		return "L'API (" + cfg.APIModele + ")"
+	}
+	return "Ollama (" + cfg.Modele + ")"
+}
+
+var attenteAPI = 15 * time.Second // entre deux essais si l'API est saturée
+
+// apiChat parle à n'importe quel service compatible OpenAI (/chat/completions).
+func apiChat(cfg *Config, system, user string) (string, error) {
+	if cfg.APICle == "" || cfg.APIModele == "" {
+		return "", fmt.Errorf("%w : renseigner la clé API et le modèle dans Réglages", errIA)
+	}
+	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(cfg.APIURL), "/"))
+	if err != nil || base.Host == "" || (base.Scheme != "https" && base.Hostname() != "127.0.0.1" && base.Hostname() != "localhost") {
+		return "", fmt.Errorf("%w : l'adresse de l'API doit commencer par https://", errIA)
+	}
+	req := map[string]any{
+		"model":           cfg.APIModele,
+		"messages":        []ollamaMsg{{"system", system}, {"user", user}},
+		"temperature":     0.5,
+		"response_format": map[string]string{"type": "json_object"},
+	}
+	if base.Hostname() == "openrouter.ai" { // options propres à OpenRouter
+		req["reasoning"] = map[string]bool{"enabled": false}
+		req["provider"] = map[string]string{"data_collection": "deny"} // écarte les hébergeurs qui collectent les données
+	}
+	body, _ := json.Marshal(req)
+	for essai := 0; ; essai++ {
+		r, err := http.NewRequest("POST", base.String()+"/chat/completions", bytes.NewReader(body))
+		if err != nil {
+			return "", fmt.Errorf("%w : %v", errIA, err)
+		}
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Authorization", "Bearer "+cfg.APICle)
+		res, err := ollamaClient.Do(r)
+		if err != nil {
+			return "", fmt.Errorf("%w : l'API ne répond pas (%v)", errIA, err)
+		}
+		b, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		if (res.StatusCode == 429 || res.StatusCode >= 500) && essai < 2 {
+			time.Sleep(attenteAPI)
+			continue
+		}
+		if res.StatusCode != 200 {
+			aide := ""
+			switch res.StatusCode {
+			case 401:
+				aide = " (clé refusée)"
+			case 402:
+				aide = " (plus de crédit sur le compte)"
+			case 404:
+				aide = " (modèle ou adresse introuvable)"
+			case 429:
+				aide = " (limite de requêtes atteinte)"
+			}
+			return "", fmt.Errorf("%w : erreur %d%s : %.300s", errIA, res.StatusCode, aide, strings.TrimSpace(string(b)))
+		}
+		var out struct {
+			Choices []struct {
+				Message ollamaMsg `json:"message"`
+			} `json:"choices"`
+		}
+		if err := json.Unmarshal(b, &out); err != nil || len(out.Choices) == 0 {
+			return "", fmt.Errorf("réponse de l'API illisible : %.200s", b)
+		}
+		return out.Choices[0].Message.Content, nil
+	}
 }
 
 func ollamaChat(cfg *Config, system, user string) (string, error) {
@@ -29,7 +115,7 @@ func ollamaChat(cfg *Config, system, user string) (string, error) {
 	})
 	res, err := ollamaClient.Post(strings.TrimRight(cfg.OllamaURL, "/")+"/api/chat", "application/json", bytes.NewReader(body))
 	if err != nil {
-		return "", fmt.Errorf("Ollama ne répond pas (%v) : lancer d'abord l'assistant Qwen / l'appli Ollama", err)
+		return "", fmt.Errorf("%w : Ollama ne répond pas (%v), lancer d'abord l'assistant Qwen / l'appli Ollama", errIA, err)
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(res.Body)
@@ -38,7 +124,7 @@ func ollamaChat(cfg *Config, system, user string) (string, error) {
 		if strings.Contains(msg, "not found") {
 			msg += fmt.Sprintf(" : le modèle « %s » n'est pas installé (voir Réglages > Modèle)", cfg.Modele)
 		}
-		return "", fmt.Errorf("Ollama : %s", msg)
+		return "", fmt.Errorf("%w : Ollama : %s", errIA, msg)
 	}
 	var out struct {
 		Message ollamaMsg `json:"message"`
@@ -141,7 +227,7 @@ func Rediger(cfg *Config, p *Prospect) (Redaction, error) {
 	sys := promptSysteme(cfg, langue(p.Pays))
 	var last error
 	for try := 0; try < 2; try++ {
-		out, err := ollamaChat(cfg, sys, promptProspect(p))
+		out, err := iaChat(cfg, sys, promptProspect(p))
 		if err != nil {
 			return Redaction{}, err
 		}

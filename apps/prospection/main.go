@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -155,6 +156,9 @@ func (a *App) etat(w http.ResponseWriter, r *http.Request) {
 	a.st.mu.Lock()
 	cfg := a.st.D.Config
 	cfg.SMTPMotDePasse = strings.Repeat("•", min(len(cfg.SMTPMotDePasse), 8))
+	if cfg.APICle != "" {
+		cfg.APICle = "••••••••"
+	}
 	cfg.Boites = append([]Boite(nil), cfg.Boites...)
 	for i := range cfg.Boites {
 		cfg.Boites[i].MotDePasse = "••••••••"
@@ -172,7 +176,7 @@ func (a *App) etat(w http.ResponseWriter, r *http.Request) {
 	if len(journal) > 100 {
 		journal = journal[len(journal)-100:]
 	}
-	jl := append([]LogLine(nil), journal...)
+	jl := append([]LogLine{}, journal...) // jamais null : la page fait journal.slice
 	envois := a.st.D.EnvoisJour[jour(time.Now())]
 	nb := len(a.st.D.ListeNoire)
 	a.st.mu.Unlock()
@@ -199,6 +203,12 @@ func (a *App) reglages(w http.ResponseWriter, r *http.Request) {
 	a.st.mu.Lock()
 	if strings.Trim(c.SMTPMotDePasse, "•") == "" { // mot de passe masqué renvoyé tel quel : on garde l'ancien
 		c.SMTPMotDePasse = a.st.D.Config.SMTPMotDePasse
+	}
+	if strings.Trim(c.APICle, "•") == "" {
+		c.APICle = a.st.D.Config.APICle
+	}
+	if c.IA != IAAPI {
+		c.IA = IAOllama
 	}
 	for i, b := range c.Boites { // mots de passe masqués renvoyés tels quels : on garde les anciens
 		if strings.Trim(b.MotDePasse, "•") != "" {
@@ -456,8 +466,8 @@ func (a *App) lancerJob(nom string, ids []int) error {
 				a.job.Erreur = derniere.Error()
 			}
 			a.jobMu.Unlock()
-			if derniere != nil && strings.Contains(derniere.Error(), "Ollama") {
-				break // Ollama absent ou modèle manquant : inutile d'insister
+			if derniere != nil && errors.Is(derniere, errIA) {
+				break // inutile d'insister sur les suivants
 			}
 		}
 		a.jobMu.Lock()
@@ -505,11 +515,11 @@ func (a *App) tester(w http.ResponseWriter, r *http.Request) {
 	var err error
 	msg := "OK"
 	switch q.Quoi {
-	case "ollama":
+	case "ia":
 		var out string
-		out, err = ollamaChat(&cfg, "Réponds en JSON.", `Rends {"ok": true}`)
+		out, err = iaChat(&cfg, "Réponds en JSON.", `Rends {"ok": true}`)
 		if err == nil {
-			msg = "Ollama répond avec le modèle « " + cfg.Modele + " » : " + strings.TrimSpace(out)
+			msg = nomIA(&cfg) + " répond : " + strings.TrimSpace(out)
 		}
 	case "smtp":
 		var oks, kos []string

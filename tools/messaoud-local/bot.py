@@ -214,6 +214,12 @@ async def on_message(msg):
         await msg.channel.send("Voici la présentation d'Ibrahim pour Amine (vocabulaire, PWA, GitHub, IA, agents, canaux), en PDF :",
                                files=[discord.File(f) for f in docs])
         return
+    if (re.search(r"missions (pour |d'|de )?amine", text, re.I) or
+            (PEOPLE[user][0] == "Amine" and re.search(r"mes missions", text, re.I))) and len(text) < 50:
+        await asyncio.to_thread(git_pull)
+        docs = [f for f in (DOCS / "10-missions-amine.pdf",) if f.exists()]
+        await msg.channel.send("Voici les missions d'Amine, dans l'ordre :", files=[discord.File(f) for f in docs])
+        return
     if not text:
         return
     async with msg.channel.typing():

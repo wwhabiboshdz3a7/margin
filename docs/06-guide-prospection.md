@@ -73,8 +73,8 @@ Règles : relire chaque chiffre, nom et date ; ne jamais inventer de référence
 
 Espagne et Italie : consentement préalable obligatoire même en B2B, l'outil bloque l'envoi sans la case cochée et sa preuve. Portugal : adresses génériques (`info@`, `geral@`) acceptées. Le dossier `donnees` contient le mot de passe de la boîte : ne jamais le partager.
 
-## Sellbird (plus tard)
+## Sellbird
 
-Sellbird fait la même chose en plus complet : il trouve aussi les décideurs par leur nom, gère les réponses et a un tableau de bord. Ibrahim s'occupe de l'installer et de le régler, puis il te le montre. En attendant, commence avec notre outil.
+Sellbird fait la même chose en plus complet : il trouve aussi les décideurs par leur nom, gère les réponses et a un tableau de bord. Tu l'installes avec Ibrahim en partage d'écran : c'est la mission 4 de ta liste. En attendant, commence avec notre outil. Voir [les missions](10-missions-amine.md).
 
 Sources : codeur.com/pages/tarifs-codeur-com, ionos.com/mail, trulyinbox.com/pricing, github.com/ethanplusai/sellbird. Pas un avis juridique.

@@ -1,6 +1,6 @@
 # Prospection : emails à froid préparés par une IA locale
 
-Outil de l'agence pour Youssef et Amine, sur le modèle de [Sellbird](https://github.com/ethanplusai/sellbird), mais l'IA tourne **sur le PC** avec Ollama (Qwen) : pas d'abonnement, pas de clé d'API, rien n'est envoyé à un service d'IA.
+Outil de l'agence pour Youssef et Amine, sur le modèle de [Sellbird](https://github.com/ethanplusai/sellbird), avec l'IA au choix : **sur le PC** avec Ollama (Qwen), gratuite et sans rien envoyer dehors, ou **en ligne** avec une clé compatible OpenAI (OpenRouter par exemple).
 
 1. **Trouver** des entreprises : grandes entreprises et ETI de France par département (annuaire officiel INSEE, gratuit), entreprises d'une ville en Espagne, Italie ou Portugal (OpenStreetMap, gratuit), ou import d'un fichier CSV.
 2. **Préparer avec l'IA** : l'outil lit leur site, trouve l'adresse de contact, vérifie que le domaine reçoit des emails, puis Qwen donne **une note sur 100**, **une note pour l'équipe** (pourquoi, quel projet leur proposer) et **un email personnalisé** dans la langue du pays, avec une relance.
@@ -17,6 +17,15 @@ Outil de l'agence pour Youssef et Amine, sur le modèle de [Sellbird](https://gi
 Les données restent dans le dossier `donnees` à côté de l'exe (`prospection.json`, mot de passe de la boîte compris) : ne pas le partager.
 
 Construire l'exe soi-même : `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -o Prospection.exe .` (Go 1.22+, aucune dépendance). Le workflow GitHub « Prospection » le construit aussi à chaque modification (onglet Actions > Artifacts). Tests : `go test ./...`.
+
+## Quelle IA ?
+
+Réglages > **IA** > « Où tourne l'IA » :
+
+- **Sur ce PC (Ollama)** : le modèle « agence » par défaut. Carte graphique de 10 Go ou plus conseillée.
+- **En ligne** : adresse de l'API (jusqu'à `/v1`), clé et modèle. Par défaut OpenRouter avec `qwen/qwen4-35b-a3b`. Le nom de l'entreprise, le contact et un extrait de son site partent chez l'hébergeur. L'outil demande à OpenRouter d'écarter ceux qui collectent les données. Mettre une limite de dépense sur la clé.
+
+Comparatif et prix : [docs/11-choix-ia.md](../../docs/11-choix-ia.md). La clé est rangée en clair dans `donnees`, comme le mot de passe de la boîte.
 
 ## Quelle boîte mail ?
 

@@ -217,11 +217,23 @@
       <p class="muted small">Boîte neuve : commencer à 10 à 20 par jour pendant 2 à 3 semaines (avec un service de préchauffage), puis monter à 30 à 50.</p>
     </div>
     <div class="card">
-      <h2>IA locale (Ollama)</h2>
+      <h2>IA</h2>
+      <label>Où tourne l'IA<select name="ia">
+        <option value="ollama">Sur ce PC (Ollama, gratuit)</option>
+        <option value="api">En ligne (clé API compatible OpenAI)</option>
+      </select></label>
+      <div data-ia="ollama">
       <label>Adresse d'Ollama<input name="ollama_url"></label>
       <label>Modèle<input name="modele" placeholder="agence, qwen3.5:9b, qwen3.8:27b…"></label>
       <p class="muted small">« agence » est le modèle créé par l'assistant Qwen de Youssef. Sinon, le nom d'un modèle installé (commande <code>ollama list</code>).</p>
-      <button type="button" data-test="ollama">Tester l'IA</button>
+      </div>
+      <div data-ia="api" hidden>
+      <label>Adresse de l'API<input name="api_url" placeholder="https://openrouter.ai/api/v1"></label>
+      <label>Clé API<input name="api_cle" type="password" autocomplete="off"></label>
+      <label>Modèle<input name="api_modele" placeholder="qwen/qwen4-35b-a3b"></label>
+      <p class="muted small">Le nom de l'entreprise, le contact et un extrait de son site partent chez le fournisseur de l'IA. Mettre une limite de dépense sur la clé.</p>
+      </div>
+      <button type="button" data-test="ia">Tester l'IA</button>
     </div>
     <div class="savebar"><button type="submit" class="ok">Enregistrer les réglages</button> <a href="/api/export.csv">Exporter les prospects (CSV)</a></div>
   </form>

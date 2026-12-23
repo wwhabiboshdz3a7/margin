@@ -54,6 +54,12 @@ type Prospect struct {
 	CreeLe             time.Time `json:"cree_le"`
 }
 
+// Les deux façons de brancher l'IA.
+const (
+	IAOllama = "ollama"
+	IAAPI    = "api"
+)
+
 type Config struct {
 	NomAgence        string   `json:"nom_agence"`
 	Expediteur       string   `json:"expediteur"` // prénom nom qui signe
@@ -72,8 +78,12 @@ type Config struct {
 	HeureDebut       int      `json:"heure_debut"`
 	HeureFin         int      `json:"heure_fin"`
 	JoursRelance     int      `json:"jours_relance"` // 0 = pas de relance
+	IA               string   `json:"ia"`            // "ollama" (sur le PC) ou "api" (clé compatible OpenAI)
 	OllamaURL        string   `json:"ollama_url"`
 	Modele           string   `json:"modele"`
+	APIURL           string   `json:"api_url"` // jusqu'à /v1, sans /chat/completions
+	APICle           string   `json:"api_cle"`
+	APIModele        string   `json:"api_modele"`
 	PaysConsentement []string `json:"pays_consentement"`
 	Boites           []Boite  `json:"boites"` // boîtes en plus de la principale : les envois tournent entre toutes
 }
@@ -82,7 +92,8 @@ func defaultConfig() Config {
 	return Config{
 		SMTPPort: 587, IMAPPort: 993,
 		LimiteJour: 25, DelaiSec: 240, HeureDebut: 9, HeureFin: 17, JoursRelance: 4,
-		OllamaURL: "http://127.0.0.1:11434", Modele: "agence",
+		IA: IAOllama, OllamaURL: "http://127.0.0.1:11434", Modele: "agence",
+		APIURL: "https://openrouter.ai/api/v1", APIModele: "qwen/qwen4-35b-a3b",
 		PaysConsentement: []string{"ES", "IT"},
 		Offre: "Agence web basée à Toulouse : sites sur mesure et surtout applications d'IA pour les entreprises " +
 			"(assistants internes sur les documents de l'entreprise, automatisation de tâches répétitives, " +
