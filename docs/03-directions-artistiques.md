@@ -1,5 +1,7 @@
 # 10 directions artistiques et 10 noms pour l'agence
 
+*La direction retenue pour Tramontana est dans [13-direction-artistique.md](13-direction-artistique.md).*
+
 *Version 1 — 19 décembre 2026. Pour Youssef (design) en priorité. Chaque nom est à vérifier avant tout choix : base INPI (classes 35, 41, 42), nom de domaine en .fr et .com, comptes LinkedIn / Instagram, et sociétés existantes du même nom sur societe.com ou Pappers. Je ne l'ai pas encore fait.*
 
 ## Ce que j'ai évité

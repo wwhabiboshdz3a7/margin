@@ -28,11 +28,13 @@ Dépôt de l'agence d'Ibrahim, Amine et Youssef : documents, outils et projets c
 | 10 | [Missions d'Amine](docs/10-missions-amine.md) | Quoi faire, dans quel ordre ([PDF](docs/10-missions-amine.pdf)) |
 | 11 | [Choix de l'IA](docs/11-choix-ia.md) | Clé en ligne ou Qwen local, prix et modèles |
 | 12 | [Où en est le projet](docs/12-etat-du-projet.md) | Fait, en cours, en attente |
+| 13 | [Direction artistique](docs/13-direction-artistique.md) | Logo, couleurs et police de Tramontana |
 
 ## Outils
 
 | Outil | À quoi ça sert |
 |---|---|
+| [apps/site](apps/site/) | Le site public de l'agence, pas encore en ligne |
 | [apps/hub](apps/hub/) | L'appli interne : devis, clients, fichiers (web, Windows, Mac) |
 | [apps/prospection](apps/prospection/) | Trouver des entreprises, rédiger, relire et envoyer les mails |
 | [apps/assistant-qwen](apps/assistant-qwen/) | Installer l'IA locale sur Windows en un double-clic |

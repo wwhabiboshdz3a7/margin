@@ -65,7 +65,7 @@ a sa propre base.
 
 ## Hypothèses de cette première version (à valider)
 
-- Nom et DA provisoires : **Tramontana** (validé par Ibrahim le 22 déc. 2026). Youssef garde le choix final : le menu Identité garde les 10 DA.
+- Nom et DA provisoires : **Tramontana** (nom validé par Ibrahim le 22 déc. 2026, [DA refaite](../../docs/13-direction-artistique.md) le 23). Youssef garde le choix final : le menu Identité garde les 10 DA.
 - Les deux bots sont Messaoud (commercial) et Azzedine (organisation), d'après
   « Messaoud et Azzedine sont mes agents spécialisés dans l'assistance ».
 - Prix : 350 € HT par jour, d'après `docs/09-grille-tarifaire.md`. Les jours maximum

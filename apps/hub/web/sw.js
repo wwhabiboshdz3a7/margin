@@ -1,5 +1,5 @@
 // Service worker : met l'appli en cache pour qu'elle marche hors ligne.
-const CACHE = "tramontana-v1";
+const CACHE = "tramontana-v2";
 const FILES = [
   "./", "./index.html", "./style.css", "./brand.js", "./store.js",
   "./rules.js", "./bots.js", "./app.js", "./manifest.webmanifest",

@@ -12,7 +12,8 @@ L'agence a son offre, ses prix, ses outils et un nom provisoire, **Tramontana**.
 |---|---|
 | Rapports de départ | 5 rapports : projet, canaux, noms, marché européen, aides |
 | Offre et prix | [Offre](07-offre-et-ia.md) et [grille à 350 € par jour](09-grille-tarifaire.md) |
-| Nom et style | Tramontana, noir et blanc, provisoire. Youssef garde le choix final |
+| Nom et style | Tramontana, provisoire. [Nouveau style](13-direction-artistique.md) : manche à air, noir et blanc sur bleu ciel. Youssef garde le choix final |
+| Site de l'agence | [apps/site](../apps/site/) : prêt en aperçu, pas en ligne. Il manque le domaine et les mentions légales |
 | Appli interne | [apps/hub](../apps/hub/) : web, Windows et Mac |
 | Outil de prospection maison | [apps/prospection](../apps/prospection/) : IA locale ou clé en ligne |
 | IA locale | [apps/assistant-qwen](../apps/assistant-qwen/) pour Windows |
