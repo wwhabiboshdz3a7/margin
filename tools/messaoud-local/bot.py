@@ -10,7 +10,7 @@ import requests
 
 REPO = Path(__file__).resolve().parents[2]
 DOCS = REPO / "docs"
-PRIVATE = REPO / ".messaoud"          # présentation + CV, hors Git
+PRIVATE = REPO / ".messaoud"          # présentation, CV, documents et fiches clients privés, hors Git
 STATE = Path(__file__).with_name("state.json")
 MODEL = os.environ.get("MESSAOUD_MODEL", "qwen2.5:14b-instruct")
 BOT_NAME = os.environ.get("BOT_NAME", "Azzedine")  # nom affiché, celui du bot Discord
@@ -70,11 +70,16 @@ def save_state(s):
     STATE.write_text(json.dumps(s, indent=2))
 
 
+def rapports():
+    """Les documents publics (docs/) et privés (.messaoud/docs/), dans l'ordre des numéros."""
+    return sorted([*DOCS.glob("*.md"), *(PRIVATE / "docs").glob("*.md")], key=lambda f: f.name)
+
+
 def sources():
     """Ce qu'Azzedine lit : les documents, le README et les fiches clients.
     Pas tools/ : ses guides techniques sont pour Ibrahim."""
-    clients = [f for f in sorted((REPO / "clients").rglob("*.md")) if "_modele" not in f.parts]
-    return sorted(DOCS.glob("*.md")) + [REPO / "README.md"] + clients
+    clients = [f for f in sorted((PRIVATE / "clients").rglob("*.md"))]
+    return rapports() + [REPO / "README.md"] + clients
 
 
 def nouveautes(n=8):
@@ -137,7 +142,7 @@ def presentation(first_name=None):
     if first_name:  # accueil adressé à une seule personne
         parts[0] = re.sub(r"Salam Youssef, salam Amine", f"Salam {first_name}", parts[0])
     parts[-1] += "\n\nLe CV d'Ibrahim est aussi en pièce jointe."
-    files = sorted(DOCS.glob("*.md")) + [PRIVATE / "CV-Ibrahim.pdf"]
+    files = sorted(DOCS.glob("*.md"))[:9] + [PRIVATE / "CV-Ibrahim.pdf"]
     return parts, [f for f in files if f.exists()]
 
 
@@ -245,15 +250,15 @@ async def on_message(msg):
         await asyncio.to_thread(git_pull)
         await msg.channel.send("Les derniers changements :\n" + "\n".join(f"- {l}" for l in nouveautes()))
         return
-    reports = sorted(DOCS.glob("*.md"))
+    reports = {int(f.name[:2]): f for f in rapports() if f.name[:2].isdigit()}
     if re.fullmatch(r"rapports?", text, re.I):
-        lines = [f"**{i}.** {f.read_text().splitlines()[0].lstrip('# ')}" for i, f in enumerate(reports, 1)]
+        lines = [f"**{i}.** {f.read_text().splitlines()[0].lstrip('# ')}" for i, f in reports.items()]
         await msg.channel.send("Les rapports de l'agence (écris « rapport 2 » pour en recevoir un) :\n"
                                + "\n".join(lines) + f"\n\nTous en ligne : {REPORTS_URL}")
         return
     pick = re.fullmatch(r"rapport (\d+)", text, re.I)
-    if pick and 1 <= int(pick.group(1)) <= len(reports):
-        await msg.channel.send(files=[discord.File(reports[int(pick.group(1)) - 1])])
+    if pick and int(pick.group(1)) in reports:
+        await msg.channel.send(files=[discord.File(reports[int(pick.group(1))])])
         return
     if re.search(r"guide (de )?prospection", text, re.I) and len(text) < 40:
         await asyncio.to_thread(git_pull)
@@ -270,7 +275,7 @@ async def on_message(msg):
     if (re.search(r"missions (pour |d'|de )?amine", text, re.I) or
             (PEOPLE[user][0] == "Amine" and re.search(r"mes missions", text, re.I))) and len(text) < 50:
         await asyncio.to_thread(git_pull)
-        docs = [f for f in (DOCS / "10-missions-amine.pdf",) if f.exists()]
+        docs = [f for f in (PRIVATE / "docs/10-missions-amine.pdf",) if f.exists()]
         await msg.channel.send("Voici les missions d'Amine, dans l'ordre :", files=[discord.File(f) for f in docs])
         return
     if not text:
