@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // RÈGLES DES BOTS : grilles de prix, modèles de mails, checklists.
 // Tout ce que disent les bots vient d'ici. Modifiez librement.
-// Prix de la grille du 21 décembre 2026 : docs/09-grille-tarifaire.md.
+// Prix de la grille du 21 décembre 2026 : la grille tarifaire, document privé.
 // Minimum = nombre de jours de la grille. Les maximums sont des
 // estimations à confirmer avec Youssef.
 // ─────────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ window.RULES = {
 
   objections: [
     { keys: ["freelance", "malt", "codeur", "moins cher"], answer: "Mettre en avant la continuité : une équipe de trois, un contrat de maintenance, un interlocuteur unique, et la responsabilité sur le résultat." },
-    { keys: ["cher", "prix", "budget", "trop"], answer: "Enlever des fonctions plutôt que baisser le prix de la journée. Remise de lancement de 20 % pour les 3 premiers clients, contre un témoignage ; plancher 280 € par jour, en dessous on appelle Ibrahim. Proposer aussi un découpage en lots : un premier lot utile en 4 à 6 semaines, le reste ensuite. Rappeler ce que coûte le statu quo (heures perdues × coût horaire)." },
+    { keys: ["cher", "prix", "budget", "trop"], answer: "Enlever des fonctions plutôt que baisser le prix de la journée. Pour toute remise, appeler Ibrahim. Proposer aussi un découpage en lots : un premier lot utile en 4 à 6 semaines, le reste ensuite. Rappeler ce que coûte le statu quo (heures perdues × coût horaire)." },
     { keys: ["ia", "risque", "données", "rgpd", "confidentiel"], answer: "Expliquer l'hébergement en Europe ou sur leurs serveurs, les modèles locaux possibles, et proposer l'audit RGPD / AI Act en option." },
     { keys: ["réfléchir", "plus tard", "pas maintenant"], answer: "Demander ce qui manque pour décider et fixer une date de point précise. Puis relance J+7." },
   ],

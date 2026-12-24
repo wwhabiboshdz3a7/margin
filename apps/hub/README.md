@@ -68,7 +68,7 @@ a sa propre base.
 - Nom et DA provisoires : **Tramontana** (nom validé par Ibrahim le 22 déc. 2026, [DA refaite](../../docs/13-direction-artistique.md) le 23). Youssef garde le choix final : le menu Identité garde les 10 DA.
 - Les deux bots sont Messaoud (commercial) et Azzedine (organisation), d'après
   « Messaoud et Azzedine sont mes agents spécialisés dans l'assistance ».
-- Prix : 350 € HT par jour, d'après `docs/09-grille-tarifaire.md`. Les jours maximum
+- Prix : 350 € HT par jour, d'après la grille tarifaire (document privé, hors du dépôt). Les jours maximum
   par projet dans `rules.js` restent des estimations.
 - Pas de synchronisation entre vous trois pour l'instant (voir « Données »).
 - Les applis bureau ne sont pas signées : Windows affichera « Windows a protégé

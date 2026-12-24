@@ -4,3 +4,5 @@ node_modules/
 .env.*
 *.log
 __pycache__/
+# Dépôt public : les documents privés de l'agence restent sur le Mac d'Ibrahim
+.messaoud/

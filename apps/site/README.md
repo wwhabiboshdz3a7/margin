@@ -19,7 +19,7 @@ Pour le voir : `python3 -m http.server 8080 -d dist`, puis http://localhost:8080
 | Manche à air (dessin et animation) | `src/manche.mjs` |
 | Formulaire, mentions légales, confidentialité, balises | `build.mjs` |
 
-Les prix viennent de `docs/09-grille-tarifaire.md`. Si la grille change, corriger aussi `src/pages.mjs`.
+Les prix viennent de la grille tarifaire (document privé, hors du dépôt). Si la grille change, corriger aussi `src/pages.mjs`.
 
 ## Avant la mise en ligne
 

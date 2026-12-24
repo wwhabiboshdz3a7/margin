@@ -5,13 +5,13 @@ Sur Discord : `@Azzedine guide prospection`.
 
 ## Le choix
 
-**On commence par le client café, et on chauffe la boîte mail en même temps.** Le client qui veut gérer ses stocks de café, c'est de l'argent maintenant et notre première référence. Pendant qu'on le signe, la boîte d'envoi chauffe trois semaines. Ensuite seulement, l'outil envoie les emails à froid tout seul. Codeur.com attend.
+**On commence par les demandes entrantes, et on chauffe la boîte mail en même temps.** Quand une entreprise vient à nous, on lui répond en premier. Pendant ce temps, la boîte d'envoi chauffe trois semaines. Ensuite seulement, l'outil envoie les emails à froid tout seul. Codeur.com attend.
 
-1. Cette semaine : décrocher un rendez-vous avec l'entreprise du café.
+1. Cette semaine : proposer un rendez-vous à chaque entreprise qui nous a contactés.
 2. Aujourd'hui : acheter le domaine secondaire et la boîte IONOS, lancer la chauffe.
 3. Installer l'outil de prospection et préparer la première liste, sans envoyer.
 
-| Semaine | Client café | Boîte mail | Prospection |
+| Semaine | Client entrant | Boîte mail | Prospection |
 |---|---|---|---|
 | S1 à S3 | RDV, devis, signature | Chauffe | Trouver, noter, relire ; 5 emails/jour max écrits à la main (France) |
 | S4 et après | Livraison | Envoi | Envoi auto 10 → 30/jour par boîte |
@@ -19,7 +19,7 @@ Sur Discord : `@Azzedine guide prospection`.
 
 ## Les trois options
 
-| | A. Boîte neuve, envoi tout de suite | B. Codeur.com | C. Client entrant (café) |
+| | A. Boîte neuve, envoi tout de suite | B. Codeur.com | C. Client entrant |
 |---|---|---|---|
 | Coût | Domaine .fr ≈ 1 € la 1re année + Mail Basic 1 à 2 €/mois (prix d'appel IONOS) | 31,90 € HT / 30 jours sans engagement + 4 % sur projet gagné via Codeur (min. 5 € HT) | 0 € |
 | Délai | 1 jour | Tout de suite | Maintenant |
@@ -28,12 +28,12 @@ Sur Discord : `@Azzedine guide prospection`.
 
 Chauffe : TrulyInbox gratuit pour 1 boîte (10 emails/jour) ou 29 $/mois pour 3 boîtes. Prix relevés le 20/12/2026.
 
-## Client café : les questions du premier rendez-vous
+## Client entrant : les questions du premier rendez-vous
 
-- **Le stock** : grains, sacs, capsules, consommables ? Combien de lieux ?
+- **Le stock** : produits, matières, consommables ? Combien de lieux ?
 - **Aujourd'hui** : Excel, papier, logiciel ? Qu'est-ce qui coince ?
 - **Utilisateurs** : combien, sur ordinateur, téléphone, tablette en entrepôt ?
-- **Fonctions** : alertes de réappro, codes-barres, commandes fournisseurs, dates de torréfaction, inventaire ?
+- **Fonctions** : alertes de réappro, codes-barres, commandes fournisseurs, dates limites, inventaire ?
 - **Liens** : caisse, e-commerce, compta, ERP ?
 - **Cadre** : pour quand, quel budget, qui décide et signe ?
 
