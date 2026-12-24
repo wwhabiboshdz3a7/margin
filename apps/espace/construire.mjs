@@ -62,7 +62,7 @@ for (const [id, { prives = {}, ...p }] of Object.entries(c.personnes)) {
   writeFileSync(join(coffre, id + ".bin"), Buffer.concat([sel, chiffrer(cle, JSON.stringify(coffret))]));
   gardes.add(id + ".bin");
   mkdirSync(join(sortie, id), { recursive: true });
-  writeFileSync(join(sortie, id, "index.html"), readFileSync(join(ici, "source", "page.html"), "utf8").replaceAll("@@QUI@@", id).replaceAll("@@NOM@@", p.nom));
+  writeFileSync(join(sortie, id, "index.html"), readFileSync(join(ici, "source", "page.html"), "utf8").replaceAll("@@QUI@@", id).replaceAll("@@DE@@", (/^[AEIOUYH]/.test(p.nom) && p.nom !== "Youssef" ? "d'" : "de ") + p.nom));
 }
 for (const f of readdirSync(coffre)) if (!gardes.has(f)) rmSync(join(coffre, f));
 for (const f of ["style.css", "app.js", "manche.js", "archivo.woff2", "LICENCE-Archivo.txt"]) cpSync(join(ici, "source", f), join(sortie, "espace", f));
