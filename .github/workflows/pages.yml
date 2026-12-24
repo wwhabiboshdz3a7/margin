@@ -1,11 +1,13 @@
-# Met en ligne la page des 20 DA (apps/da) sur GitHub Pages.
-# Le site est ouvert à tous : ne publier que ce dossier.
+# Met en ligne sur GitHub Pages, ouvert à tous :
+#   /           les 20 DA (apps/da)
+#   /ibrahim/, /amine/, /youssef/   les dashboards, chiffrés (apps/espace/en-ligne)
+#   /site/      le site de l'agence (apps/site), dès qu'il est dans le dépôt
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ["apps/da/**", ".github/workflows/pages.yml"]
+    paths: ["apps/da/**", "apps/espace/en-ligne/**", "apps/site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +27,18 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Assembler les pages
+        run: |
+          mkdir _site
+          cp -R apps/da/. _site/
+          cp -R apps/espace/en-ligne/. _site/
+          if [ -f apps/site/build.mjs ]; then
+            node apps/site/build.mjs --base=/margin/site/
+            cp -R apps/site/dist _site/site
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/da
+          path: _site
       - id: pages
         uses: actions/deploy-pages@v5
