@@ -116,6 +116,12 @@ def retrieve(question, limit=7000):
     return "\n\n".join(picked)
 
 
+PRIVATE_DOCS = [  # (commande, PDF dans .messaoud/docs/, phrase d'envoi)
+    (r"compte[- ]rendu", "compte-rendu-reunion-24-decembre.pdf", "Voici le compte rendu de la réunion du 24 décembre :"),
+    (r"guide codeur|boamp", "guide-codeur-et-boamp.pdf", "Voici le guide Codeur.com et BOAMP :"),
+    (r"questions? (du |pour le )?salon", "questions-salon-de-the.pdf", "Voici les questions pour le salon de thé :"),
+    (r"formations?|certificats?", "formations-et-certificats.pdf", "Voici les formations et certificats :"),
+]
 MEMORY = PRIVATE / "memoire-projet.md"   # mémoire du projet, lue à chaque réponse
 
 
@@ -263,7 +269,7 @@ async def on_message(msg):
         return
     if re.search(r"guide (de )?prospection", text, re.I) and len(text) < 40:
         await asyncio.to_thread(git_pull)
-        guide = [f for f in (DOCS / "06-guide-prospection.pdf",) if f.exists()]
+        guide = [f for f in (PRIVATE / "docs/guide-prospection.pdf", DOCS / "06-guide-prospection.pdf") if f.exists()][:1]  # version privée d'abord
         await msg.channel.send(f"Voici le guide de prospection en PDF, {PEOPLE[user][0]}. Déroule-le étape par étape :",
                                files=[discord.File(f) for f in guide])
         return
@@ -279,6 +285,11 @@ async def on_message(msg):
         docs = [f for f in (PRIVATE / "docs/10-missions-amine.pdf",) if f.exists()]
         await msg.channel.send("Voici les missions d'Amine, dans l'ordre :", files=[discord.File(f) for f in docs])
         return
+    for motif, nom, legende in PRIVATE_DOCS:  # actifs seulement quand le PDF est dans .messaoud/docs/
+        f = PRIVATE / "docs" / nom
+        if f.exists() and re.search(motif, text, re.I) and len(text) < 50:
+            await msg.channel.send(legende, files=[discord.File(f)])
+            return
     if not text:
         return
     en_cours.add(msg.id)
