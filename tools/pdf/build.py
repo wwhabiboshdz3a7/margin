@@ -1,5 +1,5 @@
 """Transforme un document de docs/ en PDF A4.
-Usage : python3 tools/pdf/build.py docs/10-missions-amine.md
+Usage : python3 tools/pdf/build.py .messaoud/docs/10-missions-amine.md
 Nécessite : Chrome, et pip install markdown"""
 import html, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path

@@ -1,6 +1,6 @@
 # Nom du client
 
-*Copier ce dossier vers `clients/<nom-client>/` et remplir. Pas de mot de passe, de clé ni de donnée personnelle ici.*
+*Copier ce fichier vers `.messaoud/clients/<nom-client>.md` (hors Git, le dépôt est public) et remplir. Pas de mot de passe, de clé ni de donnée personnelle ici.*
 
 | | |
 |---|---|

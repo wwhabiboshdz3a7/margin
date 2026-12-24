@@ -15,7 +15,7 @@ Une agence toulousaine qui conçoit des **applications IA sur mesure, des applic
 
 ## 3. L'offre
 
-| Offre | Pour qui | Prix de départ ([grille](09-grille-tarifaire.md)) |
+| Offre | Pour qui | Prix de départ (voir la grille tarifaire) |
 |---|---|---|
 | **Diagnostic IA** (2 jours) : cartographie des cas d'usage, priorisation, chiffrage | Direction métier, DSI, direction innovation | 700 € HT, déduit si le client signe |
 | **POC / prototype IA** (4 à 8 semaines) : assistant interne sur documents, agent qui traite des demandes, extraction de données, tri d'emails, etc. | Équipe métier avec un problème concret | dès 2 800 € HT |
