@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────
 // RÈGLES DES BOTS : grilles de prix, modèles de mails, checklists.
 // Tout ce que disent les bots vient d'ici. Modifiez librement.
-// Prix de la grille du 21 décembre 2026 : la grille tarifaire, document privé.
+// Prix de la grille du 24 décembre 2026 : la grille tarifaire, document privé.
 // Minimum = nombre de jours de la grille. Les maximums sont des
 // estimations à confirmer avec Youssef.
 // ─────────────────────────────────────────────────────────────
 window.RULES = {
-  tjm: 350, // taux journalier HT en euros
+  tjm: 250, // taux journalier HT en euros
 
   // Base par type de projet : [jours mini, jours maxi]
   // Le bot prend le premier type dont un mot-clé correspond.
@@ -15,19 +15,21 @@ window.RULES = {
     ecommerce:  { label: "Boutique en ligne",                   days: [12, 20], keys: ["e-commerce", "ecommerce", "boutique"] },
     appcomplet: { label: "Appli métier complète",               days: [35, 70], keys: ["complete", "erp", "crm"] },
     iaopen:     { label: "IA open source chez le client",       days: [20, 35], keys: ["open source", "locale"] },
-    iaagent:    { label: "Agent IA réglé pour le client",       days: [12, 20], keys: ["agent", "automatisation"] },
+    iaagent:    { label: "Agent IA réglé pour le client",       days: [12, 20], keys: ["agent"] },
     iaapi:      { label: "Assistant IA via clé API",            days: [8, 15],  keys: ["ia", "assistant", "chatbot", "rag"] },
     mobile:     { label: "Appli mobile (stores)",               days: [25, 45], keys: ["mobile", "android", "ios"] },
+    automatisation: { label: "Automatisation simple",          days: [1, 3],   keys: ["automatisation", "automatiser"] },
     appweb:     { label: "Appli métier ou PWA, première version", days: [15, 25], keys: ["web", "metier", "pwa", "saas", "appli"] },
   },
 
   // Affichés dans la grille seulement (pas de devis guidé)
   fixedPrices: [
     { label: "Site d'une page", days: 2, from: true },
-    { label: "Diagnostic IA (déduit si le client signe)", days: 2 },
-    { label: "Suivi d'un site, 1 h incluse", monthly: 50 },
-    { label: "Suivi d'une appli, 2 h incluses", monthly: 100 },
-    { label: "Suivi d'une IA, 4 h incluses", monthly: 200 },
+    { label: "Premier diagnostic", text: "offert" },
+    { label: "Étude approfondie, si convenue avant (déduite si le client signe)", days: 2 },
+    { label: "Suivi d'un site, 1 h incluse", monthly: 40 },
+    { label: "Suivi d'une appli, 2 h incluses", monthly: 80 },
+    { label: "Suivi d'une IA, 4 h incluses", monthly: 150 },
   ],
 
   // Jours ajoutés par page / écran au-delà de 5
@@ -41,10 +43,11 @@ window.RULES = {
     sso:          { label: "Connexion entreprise (SSO)",   days: [3, 6] },
     chatbot:      { label: "Assistant IA intégré",         days: [6, 15] },
     rgpd:         { label: "Audit RGPD / AI Act",          days: [2, 5] },
-    maintenance:  { label: "Maintenance 12 mois",          days: [1.7, 6.9] }, // 50 à 200 € par mois
+    maintenance:  { label: "Maintenance 12 mois",          days: [1.92, 7.2] }, // 40 à 150 € par mois
   },
 
   urgentFactor: 1.25, // livraison en moins de 4 semaines
+  urgentMinDays: 10,  // pas de supplément jusqu'à ce nombre de jours
   deposit: 0.3,       // acompte à la signature
 
   followUps: [
