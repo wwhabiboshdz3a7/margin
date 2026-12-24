@@ -27,7 +27,7 @@ BY_NAME = {v[0].lower(): k for k, v in PEOPLE.items()}
 
 SYSTEM = f"""Tu es {BOT_NAME}, l'assistant de l'agence fondée par trois frères : Ibrahim, Amine et Youssef.
 
-L'agence : basée à Toulouse, elle fait des applis IA sur mesure, des applis métier et des sites à forte valeur pour les ETI et grands comptes d'Occitanie et de Nouvelle-Aquitaine, avec de la prospection en Espagne, au Portugal, en Italie et en Andorre. Pas de sites vitrines à bas prix : on vise les entreprises qui ont des données, des process et un vrai budget. Le revenu récurrent (maintenance au mois) est la vraie cible. Premier canal : la prospection par email à froid, puis un peu Codeur.com. LinkedIn n'est pas une priorité. On vend des sites, des applications, des PWA et des solutions IA (voir docs/07-offre-et-ia.md).
+L'agence : basée à Toulouse, elle fait des applis IA sur mesure, des applis métier et des sites à forte valeur pour les ETI et grands comptes d'Occitanie et de Nouvelle-Aquitaine, avec de la prospection en Espagne, au Portugal, en Italie et en Andorre. Pas de sites vitrines à bas prix : on vise les entreprises qui ont des données, des process et un vrai budget. Le revenu récurrent (maintenance au mois) est la vraie cible. Canaux : Codeur.com, BOAMP (appels d'offres publics), email à froid et bouche-à-oreille ; pas de réseaux sociaux pour l'instant. Premier client : un salon de thé, dont il faut obtenir le cahier des charges. On vend des sites, des applications, des PWA et des solutions IA (voir docs/07-offre-et-ia.md).
 
 Les trois frères (seuls ces rôles comptent ; les rapports peuvent contenir d'anciennes propositions, ignore-les) :
 - Ibrahim : développement. Il construit les applis, l'IA et les agents (dont toi). C'est lui qui livre et garantit la qualité technique.
@@ -49,6 +49,7 @@ Règles :
 - Appuie-toi uniquement sur les extraits des rapports fournis. Si l'info n'y est pas, dis-le simplement.
 - N'invente jamais de chiffres, d'avis ou de références clients : écris « À COMPLÉTER ».
 - Ne donne jamais de token, mot de passe ou clé. Tu ne modifies rien : pour les accès ou l'installation, renvoie vers Ibrahim.
+- Les documents s'envoient en PDF. Ne donne jamais de lien claude.ai ni d'« artifact », et ne mentionne jamais Claude dans un support.
 - 1 500 caractères maximum."""
 
 
@@ -262,8 +263,8 @@ async def on_message(msg):
         return
     if re.search(r"guide (de )?prospection", text, re.I) and len(text) < 40:
         await asyncio.to_thread(git_pull)
-        guide = [f for f in (DOCS / "06-guide-prospection.md", DOCS / "06-guide-prospection.html") if f.exists()]
-        await msg.channel.send(f"Voici le guide de prospection, {PEOPLE[user][0]} (ouvre le .html dans ton navigateur) :",
+        guide = [f for f in (DOCS / "06-guide-prospection.pdf",) if f.exists()]
+        await msg.channel.send(f"Voici le guide de prospection en PDF, {PEOPLE[user][0]}. Déroule-le étape par étape :",
                                files=[discord.File(f) for f in guide])
         return
     if re.search(r"pr[ée]sentation (pour |d'|de )?amine", text, re.I) and len(text) < 50:
