@@ -4,7 +4,7 @@ name: Pages
 
 on:
   push:
-    branches: [main, claude/project-thread-qfed6a]
+    branches: [main]
     paths: ["apps/da/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
