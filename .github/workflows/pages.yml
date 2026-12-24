@@ -1,0 +1,33 @@
+# Met en ligne la page des 20 DA (apps/da) sur GitHub Pages.
+# Le site est ouvert à tous : ne publier que ce dossier.
+name: Pages
+
+on:
+  push:
+    branches: [main, claude/project-thread-qfed6a]
+    paths: ["apps/da/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/da
+      - id: pages
+        uses: actions/deploy-pages@v5
