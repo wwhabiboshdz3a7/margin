@@ -1,7 +1,7 @@
 # Clients
 
-Un dossier par client : `clients/<nom-client>/`, avec un `README.md` (contact, contexte, contrats) et un sous-dossier par projet.
+Le dépôt est public : seule la fiche modèle est ici. Les vraies fiches vont dans `.messaoud/clients/`, sur le Mac d'Ibrahim, hors Git.
 
-Pour un gros projet avec son propre cycle de vie, créer un dépôt séparé et le référencer dans le `README.md` du client.
+Pour un gros projet avec son propre cycle de vie, créer un dépôt privé séparé et le noter dans la fiche du client.
 
 Ne jamais committer de mots de passe, clés d'API ou données personnelles des clients.

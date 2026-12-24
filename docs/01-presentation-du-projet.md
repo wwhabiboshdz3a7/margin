@@ -15,14 +15,14 @@ Une agence toulousaine qui conçoit des **applications IA sur mesure, des applic
 
 ## 3. L'offre
 
-| Offre | Pour qui | Ticket indicatif **[hypothèse]** |
+| Offre | Pour qui | Prix de départ (voir la grille tarifaire) |
 |---|---|---|
-| **Diagnostic IA** (2 à 5 jours) : cartographie des cas d'usage, priorisation, chiffrage | Direction métier, DSI, direction innovation | 3 000 à 8 000 € HT |
-| **POC / prototype IA** (4 à 8 semaines) : assistant interne sur documents, agent qui traite des demandes, extraction de données, tri d'emails, etc. | Équipe métier avec un problème concret | 15 000 à 40 000 € HT |
-| **Application IA en production** : intégration SI, authentification, hébergement en Europe, sécurité, documentation | Après un POC validé | 40 000 à 150 000 € HT |
-| **Application métier / web app sur mesure** (sans IA ou avec un peu d'IA) | PME/ETI | 15 000 à 80 000 € HT |
-| **Maintenance + évolution (TMA)** au mois | Tous les clients livrés | 800 à 5 000 € HT / mois |
-| **Formation / atelier IA** pour les équipes | RH, directions | 1 500 à 4 000 € HT / jour |
+| **Diagnostic IA** (2 jours) : cartographie des cas d'usage, priorisation, chiffrage | Direction métier, DSI, direction innovation | 700 € HT, déduit si le client signe |
+| **POC / prototype IA** (4 à 8 semaines) : assistant interne sur documents, agent qui traite des demandes, extraction de données, tri d'emails, etc. | Équipe métier avec un problème concret | dès 2 800 € HT |
+| **Application IA en production** : intégration SI, authentification, hébergement en Europe, sécurité, documentation | Après un POC validé | dès 7 000 € HT, sur devis selon le périmètre |
+| **Application métier / web app sur mesure** (sans IA ou avec un peu d'IA) | PME/ETI | dès 5 250 € HT ; 12 250 à 24 500 € HT pour une appli complète |
+| **Maintenance + évolution (TMA)** au mois | Tous les clients livrés | 50 à 200 € HT / mois |
+| **Formation / atelier IA** pour les équipes | RH, directions | sur devis |
 
 Le revenu récurrent (TMA, hébergement, évolutions) est la vraie cible : chaque projet livré doit déboucher sur un contrat mensuel.
 

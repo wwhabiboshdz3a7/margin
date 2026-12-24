@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1b18">
+  <title>Atelier</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="brand.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <span id="brand-logo" class="brand-logo"></span>
+        <div>
+          <div class="brand-name" data-brand="name">Atelier</div>
+          <div class="brand-tag" data-brand="tagline"></div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav on" data-view="files"><span class="dot"></span>Fichiers</button>
+        <button class="nav" data-view="bot-messaoud"><span class="dot"></span>Messaoud<small>Devis et prospection</small></button>
+        <button class="nav" data-view="bot-azzedine"><span class="dot"></span>Azzedine<small>Fichiers et organisation</small></button>
+        <button class="nav" data-view="identity"><span class="dot"></span>Identité<small>Essayer les 10 DA</small></button>
+      </nav>
+      <div class="side-foot">
+        <button id="install" class="ghost" hidden>Installer l'appli</button>
+        <p class="muted">Tout est stocké sur cet appareil.</p>
+      </div>
+    </aside>
+
+    <main>
+      <!-- FICHIERS -->
+      <section id="view-files" class="view on">
+        <header class="bar">
+          <h1>Fichiers</h1>
+          <div class="bar-right">
+            <input id="search" type="search" placeholder="Chercher…" aria-label="Chercher un fichier">
+            <select id="filter-client" aria-label="Filtrer par client"><option value="">Tous les clients</option></select>
+          </div>
+        </header>
+
+        <div id="drop" class="drop" tabindex="0">
+          <div class="drop-main">
+            <strong>Glisse tes fichiers ou dossiers ici</strong>
+            <span class="muted">ou</span>
+            <div class="drop-btns">
+              <label class="btn">Choisir des fichiers<input id="pick-files" type="file" multiple hidden></label>
+              <label class="btn ghost">Choisir un dossier<input id="pick-dir" type="file" webkitdirectory multiple hidden></label>
+            </div>
+          </div>
+          <div class="drop-meta">
+            <label>Client
+              <input id="up-client" list="clients-dl" placeholder="ex. Airbus Atlantic">
+              <datalist id="clients-dl"></datalist>
+            </label>
+            <label>Étiquettes
+              <input id="up-tags" placeholder="maquette, contrat…">
+            </label>
+          </div>
+        </div>
+
+        <div id="toast" class="toast" role="status" hidden></div>
+
+        <table class="files">
+          <thead><tr><th>Nom</th><th>Type</th><th>Client</th><th>Taille</th><th>Ajouté</th><th></th></tr></thead>
+          <tbody id="file-rows"></tbody>
+        </table>
+        <p id="empty" class="empty muted">Aucun fichier pour l'instant.</p>
+      </section>
+
+      <!-- IDENTITÉ : les 10 DA -->
+      <section id="view-identity" class="view">
+        <header class="bar">
+          <div><h1>Identité</h1><p class="muted">Dix directions artistiques, chacune avec ses couleurs, ses polices et ses formes. Clique sur une carte pour habiller l'appli avec.</p></div>
+        </header>
+        <div id="themes" class="themes"></div>
+      </section>
+
+      <!-- BOTS -->
+      <section id="view-bot-messaoud" class="view chat" data-bot="messaoud"></section>
+      <section id="view-bot-azzedine" class="view chat" data-bot="azzedine"></section>
+    </main>
+  </div>
+
+  <template id="chat-tpl">
+    <header class="bar">
+      <div><h1 class="bot-name"></h1><p class="muted bot-role"></p></div>
+      <button class="ghost reset">Recommencer</button>
+    </header>
+    <div class="log" aria-live="polite"></div>
+    <div class="chips"></div>
+    <form class="composer">
+      <input autocomplete="off" placeholder="Écris ici…" aria-label="Message">
+      <button class="btn">Envoyer</button>
+    </form>
+  </template>
+
+  <script src="store.js"></script>
+  <script src="rules.js"></script>
+  <script src="bots.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

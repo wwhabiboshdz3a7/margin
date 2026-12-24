@@ -10,7 +10,7 @@ Mis à jour le 21 décembre 2026. Ce document prime sur les rapports précédent
 - **Solutions IA** : voir ci-dessous.
 - **Maintenance au mois** : le revenu récurrent visé après chaque livraison.
 
-Prix : À COMPLÉTER (à fixer à trois).
+Prix : 350 € HT par jour, avec des prix « à partir de » par produit. La grille complète est un document privé : la demander à Azzedine.
 
 ## Solutions IA : trois façons de faire
 
