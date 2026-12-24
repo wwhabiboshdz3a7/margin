@@ -15,7 +15,7 @@ function createWindow() {
     height: 820,
     minWidth: 380,
     minHeight: 560,
-    backgroundColor: "#000000",
+    backgroundColor: "#FFFFFF",
     title: "Tramontana",
     icon: path.join(__dirname, "web", "icons", "icon-512.png"),
     webPreferences: { contextIsolation: true, sandbox: true },

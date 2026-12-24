@@ -23,12 +23,14 @@ Dépôt de l'agence d'Ibrahim, Amine et Youssef : documents, outils et projets c
 | 07 | [Offre et IA](docs/07-offre-et-ia.md) | Ce qu'on vend, nos trois façons de faire de l'IA |
 | 08 | [Présentation pour Amine](docs/08-presentation-amine.md) | Le vocabulaire du métier ([PDF](docs/08-presentation-amine.pdf)) |
 | 11 | [Choix de l'IA](docs/11-choix-ia.md) | Clé en ligne ou Qwen local, prix et modèles |
+| 13 | [Direction artistique](docs/13-direction-artistique.md) | Logo, couleurs, police et décor de Tramontana |
 
 ## Outils
 
 | Outil | À quoi ça sert |
 |---|---|
 | [apps/hub](apps/hub/) | L'appli interne : devis, clients, fichiers (web, Windows, Mac) |
+| [apps/site](apps/site/) | Le site public de l'agence ([aperçu](https://wwhabiboshdz3a7.github.io/margin/site/)) |
 | [apps/prospection](apps/prospection/) | Trouver des entreprises, rédiger, relire et envoyer les mails |
 | [apps/assistant-qwen](apps/assistant-qwen/) | Installer l'IA locale sur Windows en un double-clic |
 | [tools/sellbird](tools/sellbird/) | Guide d'installation de Sellbird |
