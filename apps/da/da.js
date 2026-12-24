@@ -61,11 +61,9 @@ $("#prendre").onclick = async () => {
   pris = DA[cur][0];
   try { localStorage.setItem("tramontana-da-choix", pris); } catch {}
   const text = `Je choisis la DA ${cur + 1}, ${DA[cur][1]}.`;
-  let suite = " Écris-le dans la discussion pour le valider.";
-  try {
-    if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ text }); suite = ""; }
-    else { await navigator.clipboard.writeText(text); suite = " La phrase est copiée, colle-la dans la discussion."; }
-  } catch {}
+  let suite = "";
+  const partage = navigator.share && matchMedia("(pointer:coarse)").matches && await navigator.share({ text }).then(() => true, () => false);
+  if (!partage) suite = await navigator.clipboard.writeText(text).then(() => " La phrase est copiée, colle-la dans la discussion.", () => " Écris-le dans la discussion pour le valider.");
   dlg.close(); montreChoix(suite); decision.scrollIntoView({ block: "center" });
 };
 montreChoix();
