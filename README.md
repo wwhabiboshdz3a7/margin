@@ -18,6 +18,7 @@ Dépôt de l'agence d'Ibrahim, Youssef et Amine : documents internes et projets 
 
 ```
 docs/      documents internes de l'agence
+apps/da/   les 20 directions artistiques à comparer, en ligne sur GitHub Pages (ouvert à tous)
 clients/   un dossier par client : clients/<nom-client>/<projet>/
 ```
 
