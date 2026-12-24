@@ -44,7 +44,7 @@ Les `.exe` se téléchargent dans l'onglet **Actions**, en bas de la dernière e
 
 ```
 docs/      documents de l'agence
-apps/      nos applications
+apps/      nos applications (apps/da/ : les 20 directions artistiques, en ligne sur GitHub Pages, ouvert à tous)
 tools/     scripts, bots et guides
 clients/   un dossier par client, à copier depuis clients/_modele/
 ```
