@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from "node:fs"
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "./config.mjs";
-import lesPages, { section, bloc, p } from "./src/pages.mjs";
+import lesPages, { section, bloc, p, fond } from "./src/pages.mjs";
 import { logo, icone } from "./src/logo.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -46,7 +46,7 @@ const speciaux = {
   "@@LEGAL@@": section(
     bloc("Éditeur du site", `<ul><li>Exploitant : ${v("exploitant")}</li><li>Nom commercial : ${esc(config.nom)}</li><li>Adresse : ${v("adresse")}</li><li>Mail : ${v("email")}</li><li>Téléphone : ${v("telephone")}</li><li>Immatriculation : ${v("immatriculation")}</li><li>TVA : ${v("tva")}</li><li>Directeur de la publication : ${v("directeurPublication")}</li></ul>`) +
     bloc("Hébergement", p(v("hebergeur"))) +
-    bloc("Propriété", p("Les textes, les dessins et le code de ce site appartiennent à l'éditeur. La police Archivo est distribuée sous licence SIL Open Font License."))),
+    bloc("Propriété", p("Les textes, les dessins et le code de ce site appartiennent à l'éditeur. La police Archivo est distribuée sous licence SIL Open Font License.") + p("Le film de l'accueil est une image de synthèse. Il contient des données Copernicus Sentinel modifiées (2024) et utilise le relief publié par Terrain Tiles (Mapzen, sources : SRTM, EU-DEM, IGN). L'avion vient d'un modèle A320 du projet FlightGear, sous licence GNU GPL v2. Tramontana n'est pas une compagnie aérienne."))),
   "@@CONFIDENTIALITE@@": section(
     bloc("Ce que nous recevons", `${p("Le formulaire de contact prépare un mail que vous envoyez depuis votre propre messagerie. Il contient votre nom, votre adresse mail, votre message et, si vous les donnez, votre entreprise et votre téléphone. Rien n'est enregistré sur ce site.")}${p("Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience. L'hébergeur conserve des journaux techniques, qui contiennent l'adresse IP des visiteurs.")}`) +
     bloc("Pourquoi et combien de temps", p("Nous utilisons ces informations pour répondre à votre demande et préparer un devis (mesures précontractuelles, article 6.1.b du RGPD). Sans suite, nous les effaçons au plus tard trois ans après notre dernier échange.")) +
@@ -70,12 +70,12 @@ const pied = `<footer class="pied"><div class="dans"><div><a class="marque" href
 const corps = (x) => {
   const html = speciaux[x.html] ?? x.html;
   if (!x.h1) return html;
-  return `<section class="titre" data-scene="titre"><canvas aria-hidden="true"></canvas><div class="texte"><p class="fil"><a href="/">Accueil</a> / ${x.menu ?? x.h1.split(" :")[0]}</p><h1>${x.h1}</h1>${x.intro ? `<p class="intro">${x.intro}</p>` : ""}</div></section>${html}`;
+  return `<section class="titre">${fond(x.vue ?? "sites")}<div class="texte"><p class="fil"><a href="/">Accueil</a> / ${x.menu ?? x.h1.split(" :")[0]}</p><h1>${x.h1}</h1>${x.intro ? `<p class="intro">${x.intro}</p>` : ""}</div></section>${html}`;
 };
 
 function donnees(x) {
   if (!domaine || x.noindex) return "";
-  const org = { "@type": "ProfessionalService", "@id": `${domaine}/#agence`, name: config.nom, url: `${domaine}/`, logo: `${domaine}/assets/icone-512.png`, image: `${domaine}/assets/partage.png`, areaServed: ["Toulouse", "Occitanie", "France"], email: config.email, telephone: config.telephone, address: config.legal.adresse };
+  const org = { "@type": "ProfessionalService", "@id": `${domaine}/#agence`, name: config.nom, url: `${domaine}/`, logo: `${domaine}/assets/icone-512.png`, image: `${domaine}/assets/partage.jpg`, areaServed: ["Toulouse", "Occitanie", "France"], email: config.email, telephone: config.telephone, address: config.legal.adresse };
   const graphe = [org];
   if (x.url === "/") graphe.push({ "@type": "WebSite", "@id": `${domaine}/#site`, name: config.nom, url: `${domaine}/`, inLanguage: "fr", publisher: { "@id": org["@id"] } });
   else graphe.push({ "@type": "BreadcrumbList", itemListElement: [["Accueil", "/"], [x.h1, x.url]].map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: domaine + u })) });
@@ -88,11 +88,11 @@ const page = (x) => `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(x.titre)}</title><meta name="description" content="${esc(x.description)}">
 ${!prod || x.noindex ? '<meta name="robots" content="noindex">' : ""}
-${domaine && !x.introuvable ? `<link rel="canonical" href="${domaine}${x.url}"><meta property="og:url" content="${domaine}${x.url}"><meta property="og:image" content="${domaine}/assets/partage.png"><meta name="twitter:card" content="summary_large_image">` : ""}
+${domaine && !x.introuvable ? `<link rel="canonical" href="${domaine}${x.url}"><meta property="og:url" content="${domaine}${x.url}"><meta property="og:image" content="${domaine}/assets/partage.jpg"><meta name="twitter:card" content="summary_large_image">` : ""}
 <meta property="og:type" content="${x.article ? "article" : "website"}"><meta property="og:site_name" content="${config.nom}"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${esc(x.titre)}"><meta property="og:description" content="${esc(x.description)}">
 <meta name="theme-color" content="#5ab8fb"><script>matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.classList.add("anime")</script><link rel="icon" href="/assets/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icone-180.png">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-${donnees(x)}<script type="module" src="/main.js"></script>${x.url === "/" ? '<link rel="modulepreload" href="/assets/vendor/three.js"><script type="module" src="/accueil.js"></script>' : ""}</head>
+${donnees(x)}<script type="module" src="/main.js"></script>${x.url === "/" ? '<link rel="modulepreload" href="/film.mjs"><script type="module" src="/accueil.js"></script>' : ""}</head>
 <body class="${x.classe ?? ""}${config.afficherPrix ? "" : " sans-prix"}"><a class="saut" href="#contenu">Aller au contenu</a>
 ${typo(entete(x.url))}<main id="contenu">${typo(corps(x))}</main>${typo(pied)}</body></html>`;
 
@@ -100,11 +100,11 @@ ${typo(entete(x.url))}<main id="contenu">${typo(corps(x))}</main>${typo(pied)}</
 const dist = join(ici, "dist");
 rmSync(dist, { recursive: true, force: true });
 const ecrire = (f, s) => { const c = join(dist, f); mkdirSync(dirname(c), { recursive: true }); writeFileSync(c, s); };
-const relier = (html) => html.replace(/ (href|src)="\/(?!\/)/g, ` $1="${base}`);
+const relier = (html) => html.replace(/ (href|src|srcset)="\/(?!\/)/g, ` $1="${base}`);
 for (const x of pages) ecrire(x.url.slice(1) + "index.html", relier(page(x)));
 ecrire("404.html", relier(page({ url: "/404.html", introuvable: true, noindex: true, titre: `Page introuvable | ${config.nom}`, description: "Cette page n'existe pas.", h1: "Cette page n'existe pas", intro: `L'adresse a peut-être changé. Repartez de l'<a href="/">accueil</a> ou <a href="/contact/">écrivez-nous</a>.`, html: "" })));
 ecrire("style.css", lire("src/style.css").replaceAll("url(/", "url("));
-for (const f of ["main.js", "scene.mjs", "manche.mjs", "accueil.js", "vol.mjs"]) ecrire(f, lire("src/" + f));
+for (const f of ["main.js", "accueil.js", "film.mjs"]) ecrire(f, lire("src/" + f));
 cpSync(join(ici, "assets"), join(dist, "assets"), { recursive: true });
 ecrire("assets/icone.svg", icone);
 ecrire("robots.txt", prod ? `User-agent: *\nAllow: /\n\nSitemap: ${domaine}/sitemap.xml\n` : "User-agent: *\nDisallow: /\n");

@@ -28,23 +28,23 @@ Le texte est toujours noir sur ciel, jamais blanc : le contraste serait trop fai
 
 ## Le décor animé
 
-L'accueil est un seul vol, en 3D, que le défilement fait avancer. Le contenu est posé autour.
+Style choisi par Ibrahim le 25 décembre : réaliste, comme un film. L'accueil est un seul vol, que le défilement fait avancer. Le contenu est posé autour.
 
-1. Chargement : une carte d'embarquement se déchire.
-2. Départ : l'avion roule devant l'aérogare Tramontana et décolle.
-3. Applications : il traverse les montagnes au soleil, jusqu'au couchant.
-4. IA : il fait nuit, une manche à air se dessine dans les étoiles.
+1. Chargement : une carte d'embarquement se déchire, l'avion roule et décolle.
+2. Départ : il monte et traverse les nuages.
+3. Applications : il survole les Pyrénées enneigées au soleil, jusqu'au couchant.
+4. IA : il fait nuit, les hublots sont allumés.
 5. Sites : le jour se lève.
-6. Méthode et questions : l'approche, puis l'atterrissage.
-7. Arrivée : « Prenez votre envol avec nous ».
+6. Méthode et questions : la caméra passe derrière l'avion, puis retour dans les nuages.
+7. Arrivée : atterrissage au crépuscule, « Prenez votre envol avec nous ».
 
-Les autres pages gardent le décor dessiné : ciel de jour en haut, décollage de nuit en bas. Si le visiteur a demandé moins d'animations dans son système, il voit des images fixes.
+Le relief et la neige viennent de vraies données des Pyrénées. L'avion est un A320 blanc, dérive à bandes noires et blanches, « Tramontana » sur le fuselage. Les autres pages montrent des vues du même vol, avec l'avion de nuit en bas. Si le visiteur a demandé moins d'animations dans son système, il voit des images fixes.
 
 ## Les formes
 
 - Les boutons et les grands blocs rétrécissent vers la droite, comme la manche à air.
 - Aplats francs, angles droits, filets noirs. Pas d'ombre portée ni de coin arrondi.
-- Le même décor partout : ciel, montagnes à facettes, manche à air.
+- Le même vol partout : vrai relief, vraie lumière. Pas de dessin simplifié ni de 3D à facettes.
 
 ## Où elle est appliquée
 
