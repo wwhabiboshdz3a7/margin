@@ -1,4 +1,4 @@
-// Pages intérieures : menu du téléphone et formulaire. L'accueil a en plus son film (accueil.js).
+// Pages intérieures : menu du téléphone et formulaire. L'accueil a en plus son vol (accueil.js).
 
 // Menu du téléphone : se ferme après un choix ou avec Échap.
 const menu = document.querySelector(".menu");

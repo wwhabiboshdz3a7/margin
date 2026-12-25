@@ -28,7 +28,7 @@ Le texte est toujours noir sur ciel, jamais blanc : le contraste serait trop fai
 
 ## Le décor animé
 
-Style choisi par Ibrahim le 25 décembre : réaliste, comme un film. L'accueil est un seul vol, que le défilement fait avancer. Le contenu est posé autour.
+Style choisi par Ibrahim le 25 décembre : réaliste. Le vol est dessiné en direct en 3D (WebGL), pas en vidéo ni en suite d'images, pour rester net et fluide sur téléphone. L'accueil est un seul vol, que le défilement fait avancer. Le contenu est posé autour.
 
 1. Chargement : une carte d'embarquement se déchire, l'avion roule et décolle.
 2. Départ : il monte et traverse les nuages.
@@ -36,7 +36,7 @@ Style choisi par Ibrahim le 25 décembre : réaliste, comme un film. L'accueil e
 4. IA : il fait nuit, les hublots sont allumés.
 5. Sites : le jour se lève.
 6. Méthode et questions : la caméra passe derrière l'avion, puis retour dans les nuages.
-7. Arrivée : atterrissage au crépuscule, « Prenez votre envol avec nous ».
+7. Arrivée : atterrissage pendant que le soleil passe derrière les montagnes, « Prenez votre envol avec nous ».
 
 Le relief et la neige viennent de vraies données des Pyrénées. L'avion est un A320 blanc, dérive à bandes noires et blanches, « Tramontana » sur le fuselage. Les autres pages montrent des vues du même vol, avec l'avion de nuit en bas. Si le visiteur a demandé moins d'animations dans son système, il voit des images fixes.
 
