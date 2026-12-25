@@ -1,6 +1,6 @@
 # Site de Tramontana
 
-Le site public de l'agence : 10 pages en HTML, sans dépendance ni cookie, avec un décor animé par le défilement.
+Le site public de l'agence : 10 pages en HTML, sans cookie. L'accueil est un vol en 3D que le défilement fait avancer.
 
 **Aperçu en ligne : https://wwhabiboshdz3a7.github.io/margin/site/** (les moteurs de recherche ont pour consigne de ne pas l'indexer). Il se met à jour tout seul à chaque changement sur `main`.
 
@@ -19,10 +19,14 @@ Pour le voir sur son ordinateur : `python3 -m http.server 8080 -d dist`, puis ht
 | Domaine, mail, téléphone, mentions légales, prix affichés ou non | `config.mjs` |
 | Textes des pages, prix, titres et descriptions Google | `src/pages.mjs` |
 | Couleurs et mise en page | `src/style.css` |
-| Décor : ciel, montagnes, piste, avion | `src/scene.mjs` |
-| Mouvement de la manche à air | `src/manche.mjs` |
-| Ce qui bouge pendant le défilement | `src/main.js` |
+| Accueil, le vol en 3D : relief, avion, caméra, heures du jour | `src/vol.mjs` |
+| Accueil, carte d'embarquement et lien avec le défilement | `src/accueil.js` |
+| Autres pages, décor dessiné en haut et en bas | `src/scene.mjs`, `src/manche.mjs`, `src/main.js` |
 | Formulaire, mentions légales, confidentialité, balises | `build.mjs` |
+
+La trajectoire est le tableau `cles` en haut de `src/vol.mjs` : une ligne par moment du vol, avec la place de l'avion, l'angle de la caméra et l'heure.
+
+La 3D utilise [three.js](https://threejs.org) 0.188 (licence MIT), réduit à ce qui sert et rangé dans `assets/vendor/`. Sans carte graphique, un ciel en dégradé le remplace. Si le visiteur a demandé moins d'animations, chaque partie a une image fixe et la carte d'embarquement ne s'affiche pas.
 
 ## Avant la version publique
 
