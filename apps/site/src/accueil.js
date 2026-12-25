@@ -1,5 +1,5 @@
-// L'accueil : relie le défilement au film du vol, et s'occupe du chargement.
-import { creerFilm } from "./film.mjs";
+// L'accueil : relie le défilement au vol en 3D, et s'occupe du chargement.
+import { creerVol } from "./vol.mjs";
 const racine = document.documentElement, anime = racine.classList.contains("anime");
 const escales = [...document.querySelectorAll(".escale")];
 const route = document.querySelector(".route"), liens = [...route.querySelectorAll("a")];
@@ -48,21 +48,22 @@ async function dechirer() {
 async function lancer() {
   mesurer(); habiller(position());
   const debut = performance.now(), cadre = document.querySelector(".ciel-fixe"), toile = document.getElementById("vol");
-  let film = null, f = position(), bx = 0, by = 0, sx = 0, sy = 0, avant = 0, fige = -1, sens = 1;
-  // En haut de page, le film commence par le roulage ; ailleurs, on ouvre directement au bon endroit.
+  let vol = null, f = position(), bx = 0, by = 0, sx = 0, sy = 0, avant = 0, fige = -1, bouge = 0;
+  // En haut de page, le vol commence par le roulage ; ailleurs, on ouvre directement au bon endroit.
   const roulage = anime && f < 0.3; if (roulage) f = -0.5;
   if (anime) { charge(0.12); racine.style.overflow = "hidden"; }
   try {
-    film = creerFilm(toile);
-    const pret = film.ouvrir(f, roulage ? 0.1 : f, (x) => charge(0.12 + x * 0.8));
-    // sur une connexion lente, on n'attend pas plus de six secondes : l'image d'ouverture est déjà là
-    if ((await Promise.race([pret, pause(anime ? 6000 : 1e6).then(() => "lent")])) === "lent") pret.catch(() => {});
+    if (navigator.connection?.saveData) throw new Error("économie de données");
+    vol = creerVol(toile); vol.taille(cadre.clientWidth, cadre.clientHeight);
+    const pret = vol.ouvrir(f, (x) => charge(0.12 + x * 0.8));
+    // sur une connexion lente, on n'attend pas plus de huit secondes : l'image d'ouverture est déjà là, le vol prendra sa place
+    if ((await Promise.race([pret, pause(anime ? 8000 : 1e6).then(() => "lent")])) === "lent") pret.catch((e) => { vol = null; console.warn("Vol indisponible :", e.message); });
     await Promise.race([document.fonts.load("800 40px Archivo"), pause(800)]);
-  } catch (e) { film = null; console.warn("Film indisponible :", e.message); } // l'image fixe du fond reste en place
+  } catch (e) { vol = null; console.warn("Vol indisponible :", e.message); } // l'image fixe du fond reste en place
 
-  const redimensionner = () => { mesurer(); film?.taille(cadre.clientWidth, cadre.clientHeight); if (!anime) { fige = -1; suivre(); } };
+  const redimensionner = () => { mesurer(); vol?.taille(cadre.clientWidth, cadre.clientHeight); if (!anime) { fige = -1; suivre(); } };
   // Animations réduites : une image fixe par partie.
-  function suivre() { const p = position(); habiller(p); const i = Math.floor(Math.min(p, 6.99)); if (film && i !== fige) { fige = i; film.arret(i + (i ? 0.45 : 0)); } }
+  function suivre() { const p = position(); habiller(p); const i = Math.floor(Math.min(p, 6.99)); if (vol && i !== fige) { fige = i; vol.arret(i + (i ? 0.45 : 0)); } }
   redimensionner();
   new ResizeObserver(() => { mesurer(); }).observe(document.querySelector("main"));
   addEventListener("resize", redimensionner);
@@ -80,15 +81,14 @@ async function lancer() {
       f = Math.abs(but - f) > 1.6 ? but - Math.sign(but - f) * 0.5 : f + (but - f) * (1 - Math.exp(-dt * 6));
       if (Math.abs(but - f) < 0.0004) f = but;
     }
-    if (f !== f0) sens = Math.sign(f - f0);
+    if (f !== f0) bouge = ms;
     sx += (bx + Math.sin(ms / 2600) * 0.5 - sx) * 0.04; sy += (by + Math.cos(ms / 3100) * 0.5 - sy) * 0.04;
     habiller(Math.max(0, f));
-    if (film && scrollY < haut[6][0] + haut[6][1]) film.dessiner(f, sens, sx, sy);
+    if (vol && scrollY < haut[6][0] + haut[6][1]) vol.dessiner(f, ms, sx, sy, ms - bouge > 1500);
   };
   requestAnimationFrame(image);
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { bx = (e.clientX / innerWidth) * 2 - 1; by = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
   await Promise.race([pause(Math.max(0, 1300 - (performance.now() - debut))), new Promise((r) => ecran.addEventListener("click", r, { once: true }))]);
-  film?.remplir();
   setTimeout(() => { ouvert = true; }, 700);
   racine.style.overflow = "";
   await dechirer();

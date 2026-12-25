@@ -2,7 +2,7 @@
 const p = (...x) => x.map((t) => `<p>${t}</p>`).join("");
 const bloc = (titre, corps) => `<div class="colonnes"><h2>${titre}</h2><div class="corps">${corps}</div></div>`;
 const section = (html, cls = "") => `<section class="bande ${cls}"><div class="dans">${html}</div></section>`;
-// Une vue du film derrière un texte : paysage pour les écrans larges, portrait pour les téléphones.
+// Une vue du vol derrière un texte : paysage pour les écrans larges, portrait pour les téléphones.
 export const fond = (nom, tard = "") => `<picture class="fond" aria-hidden="true"><source media="(max-width:899px)" srcset="/assets/vues/${nom}-haut.webp" width="780" height="1200"><img src="/assets/vues/${nom}.webp" width="1920" height="800" alt=""${tard}></picture>`;
 // La fin de chaque page : l'avion de nuit.
 const appel = (titre, bouton = "Parler de votre projet", texte = "") =>

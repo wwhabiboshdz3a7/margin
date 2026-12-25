@@ -1,6 +1,6 @@
 # Site de Tramontana
 
-Le site public de l'agence : 10 pages en HTML, sans cookie. L'accueil est un film que le défilement fait avancer.
+Le site public de l'agence : 10 pages en HTML, sans cookie. L'accueil est un vol en 3D que le défilement fait avancer.
 
 **Aperçu en ligne : https://wwhabiboshdz3a7.github.io/margin/site/** (les moteurs de recherche ont pour consigne de ne pas l'indexer). Il se met à jour tout seul à chaque changement sur `main`.
 
@@ -19,16 +19,17 @@ Pour le voir sur son ordinateur : `python3 -m http.server 8080 -d dist`, puis ht
 | Domaine, mail, téléphone, mentions légales, prix affichés ou non | `config.mjs` |
 | Textes des pages, prix, titres et descriptions Google | `src/pages.mjs` |
 | Couleurs et mise en page | `src/style.css` |
-| Accueil, le film du vol : chargement et affichage des images | `src/film.mjs`, `assets/film/` |
+| Accueil, trajectoire de l'avion, caméra, soleil et nuit | `src/trajet.mjs` |
+| Accueil, dessin du vol | `src/vol.mjs`, `src/ombrages.mjs` (couleurs, neige, nuages, piste), `assets/vol/` |
 | Accueil, carte d'embarquement et lien avec le défilement | `src/accueil.js` |
 | Autres pages, vues du vol en haut et en bas | `assets/vues/`, champ `vue` dans `src/pages.mjs` |
 | Formulaire, mentions légales, confidentialité, balises | `build.mjs` |
 
-Le film est une suite d'images WebP calculées à l'avance avec Blender : 300 images de 1280 × 720 pour les écrans larges (`large/`, 40 par partie de la page) et 180 de 576 × 1152 pour les téléphones (`haut/`, 24 par partie). La première correspond à la position -0,5 (l'avion roule), la dernière à 7 (il a atterri). Le défilement choisit l'image, et deux images voisines sont fondues entre elles.
+Le vol est dessiné en direct par la carte graphique (WebGL 2, sans bibliothèque), à la finesse de l'écran. La scène pèse environ 4,5 Mo : le relief des Pyrénées en 198 000 triangles, la photo satellite, les ombres des montagnes selon la place du soleil, les couleurs du ciel et l'avion. Ce qui coûte cher a été calculé à l'avance avec Blender, le reste se calcule à chaque image. Si l'appareil peine, le vol baisse tout seul sa finesse.
 
-Pour changer la trajectoire, la lumière ou la caméra, il faut recalculer les images (environ 1 h 30 sur 4 cœurs). Les scripts, le relief, la photo satellite et le modèle d'avion sont conservés hors du dépôt, dans les fichiers du projet (`site-tramontana/film-source` et `site-tramontana/styles/source`). La trajectoire est dans `cles.py`.
+Pour changer la trajectoire, la caméra, l'heure du soleil ou la nuit : `src/trajet.mjs`, sans rien recalculer. Une position va de -0,5 (l'avion roule) à 7 (il est posé), une unité par partie de la page. Pour refaire le relief, l'avion ou les ciels, les scripts sont hors du dépôt, dans les fichiers du projet (`site-tramontana/vol-source` et `site-tramontana/styles/source`).
 
-Si les images ne se chargent pas, une vue fixe du décollage reste en fond. Si le visiteur a demandé moins d'animations, chaque partie a une image fixe et la carte d'embarquement ne s'affiche pas. En mode économie de données, une image sur quatre est chargée.
+Sans WebGL 2, ou en mode économie de données, une image fixe du départ reste en fond. Si le visiteur a demandé moins d'animations, chaque partie a une image fixe et la carte d'embarquement ne s'affiche pas.
 
 ## Avant la version publique
 

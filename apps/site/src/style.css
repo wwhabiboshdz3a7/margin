@@ -36,17 +36,17 @@ img,svg{max-width:100%}
 .haut li a:hover,.haut li a[aria-current]{text-decoration:underline}
 .menu{display:none}
 
-/* Une vue du film derrière un texte. Celle du bas glisse un peu moins vite que la page. */
+/* Une vue du vol derrière un texte. Celle du bas glisse un peu moins vite que la page. */
 .titre,.envol{position:relative;overflow:clip}
 .titre>:not(.fond),.envol>:not(.fond){position:relative}
 .fond{position:absolute;inset:0}.fond img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 0}
 @supports(animation-timeline:view()){.anime .envol .fond img{height:116%;margin-top:-8%;animation:glisse linear both;animation-timeline:view()}@keyframes glisse{from{translate:0 -4%}to{translate:0 7%}}}
 
-/* Accueil : le film du vol est fixe derrière la page, le contenu défile par-dessus */
+/* Accueil : le vol est fixe derrière la page, le contenu défile par-dessus */
 .accueil{background:#8accff}
-.ciel-fixe{position:fixed;inset:0;height:100vh;height:100lvh;z-index:0;background:#8fb6d4 url(/assets/film/depart-large.webp) 68% 40%/cover}
-@media(orientation:portrait){.ciel-fixe{background-image:url(/assets/film/depart-haut.webp);background-position:50% 40%}}
-.ciel-fixe canvas{width:100%;height:100%;display:block}
+.ciel-fixe{position:fixed;inset:0;height:100vh;height:100lvh;z-index:0;background:#8fb6d4 url(/assets/vol/depart-large.webp) 68% 40%/cover}
+@media(orientation:portrait){.ciel-fixe{background-image:url(/assets/vol/depart-haut.webp);background-position:50% 40%}}
+.ciel-fixe canvas{width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.ciel-fixe canvas.pret{opacity:1}
 .accueil .haut,.accueil .pied{z-index:10}.accueil .pied{position:relative}
 .escale{position:relative;z-index:1;padding-inline:var(--marge);display:flex;flex-direction:column;gap:80svh;padding-block:22svh 70svh;pointer-events:none}
 .escale>*{pointer-events:none}.escale a,.escale summary,.carte,.plan{pointer-events:auto}
