@@ -7,8 +7,16 @@ const appel = (titre, bouton = "Parler de votre projet", texte = "") =>
   `<section class="envol" data-scene="envol"><div class="colle"><canvas aria-hidden="true"></canvas><div class="dans"><h2>${titre}</h2>${texte ? `<p class="intro">${texte}</p>` : ""}<a class="bouton" href="/contact/">${bouton}</a></div></div></section>`;
 const questions = (liste) => `<div class="questions">${liste.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>`;
 
+// Le chargement de l'accueil : une carte d'embarquement, déchirée quand le décor est prêt.
+const dents = Array.from({ length: 31 }, (_, i) => [((i * 37) % 11) + (i % 2 ? 5 : 0), (i / 30) * 100]); // largeur 0 à 15 px
+const barres = Array.from({ length: 46 }, (_, i) => { const l = 1 + ((i * 7) % 4); return `<i style="width:${l}px;margin-right:${1 + ((i * 5) % 3)}px"></i>`; }).join("");
+const embarquement = `<div class="embarquement" role="status" aria-label="Chargement"><div class="billet" aria-hidden="true">
+<div class="corps" style="clip-path:polygon(0 0,${dents.map(([x, y]) => `calc(100% - ${16 - x}px) ${y.toFixed(1)}%`).join(",")},0 100%)"><b class="bandeau">Tramontana<span>Carte d'embarquement</span></b>
+<dl><div><dt>Passager</dt><dd>Vous</dd></div><div class="grand"><dt>De</dt><dd>Votre idée</dd></div><div class="grand"><dt>Vers</dt><dd>Mise en ligne</dd></div></dl><div class="code">${barres}</div></div>
+<div class="souche" style="clip-path:polygon(${dents.map(([x, y]) => `${x}px ${y.toFixed(1)}%`).join(",")},100% 100%,100% 0)"><b class="bandeau">Départ</b><dl><div><dt>Lieu</dt><dd>Toulouse</dd></div><div><dt>Siège</dt><dd>1A</dd></div><div><dt>Porte</dt><dd>Ouverte</dd></div></dl></div></div></div>`;
+
 export default ({ prix }) => {
-  const depuis = (x) => (prix ? `<span class="prix">dès ${x} €</span>` : "");
+  const depuis = (x) => (prix ? `<span class="prix">dès ${x} € HT</span>` : "");
   const phrasePrix = (t) => (prix ? t : "");
   return [
     {
@@ -16,49 +24,58 @@ export default ({ prix }) => {
       titre: "Tramontana, sites, applications et IA sur mesure à Toulouse",
       description: "Agence web à Toulouse. Nous concevons des sites internet, des applications métier et des solutions d'IA sur mesure pour les entreprises.",
       html: `
-<section class="heros" data-scene="heros"><div class="colle"><canvas aria-hidden="true"></canvas>
-<div class="dans"><div class="texte"><h1>Sites, applications et IA sur mesure, à Toulouse</h1>
+${embarquement}
+<div class="ciel-fixe" aria-hidden="true"><canvas id="vol"></canvas></div>
+
+<section class="escale depart" id="depart"><div class="tenu"><div class="mots"><h1>Sites, applications et IA sur mesure, à Toulouse</h1>
 <p class="intro">Tramontana conçoit et code les outils dont votre entreprise se sert tous les jours. Vous parlez directement aux trois personnes qui les fabriquent.</p>
-<div class="actions"><a class="bouton" href="/contact/">Parler de votre projet</a>${prix ? `<a href="/tarifs/">Voir les prix</a>` : `<a href="/agence/">Qui nous sommes</a>`}</div></div></div></div></section>
+<div class="actions"><a class="bouton" href="/contact/">Parler de votre projet</a>${prix ? `<a href="/tarifs/">Voir les prix</a>` : `<a href="/agence/">Qui nous sommes</a>`}</div></div></div></section>
 
-<section class="metiers"><div class="dans"><h2>Trois métiers, une seule équipe</h2>
-<p class="intro">Un site amène des clients, une application fait gagner des heures, une IA s'occupe des tâches qui se répètent. Beaucoup de projets mélangent les trois.</p></div>
-<div class="fuseau">
-<a href="/sites-internet/"><h3>Sites internet</h3><p>Des sites rapides, trouvables sur Google et que vous pouvez modifier vous-même.</p><b>Création de sites</b></a>
-<a href="/applications/"><h3>Applications métier</h3><p>Stocks, devis, plannings, interventions : l'outil suit votre façon de travailler, sur téléphone et sur ordinateur.</p><b>Applications sur mesure</b></a>
-<a href="/intelligence-artificielle/"><h3>Intelligence artificielle</h3><p>Un assistant branché sur vos documents ou vos mails, hébergé chez un fournisseur ou sur vos machines.</p><b>Solutions d'IA</b></a>
-</div></section>
+<section class="escale" id="applications">
+<div class="carte claire"><h2>Applications métier</h2><p>Stocks, devis, plannings, interventions : l'outil suit votre façon de travailler, sur téléphone et sur ordinateur.</p>
+<ul class="cas"><li><h3>Le stock vit dans un tableur que tout le monde modifie</h3><p>Une application de stock sur téléphone, avec un compte par personne et l'historique des mouvements.</p>${depuis("3 750")}</li></ul>
+<a class="bouton" href="/applications/">Applications sur mesure</a></div>
+<div class="carte claire"><h2>Notre premier client, c'est nous</h2>
+<img src="/assets/appli.webp" width="1600" height="1000" alt="L'application interne de Tramontana : une liste de fichiers de projet, avec un menu à gauche." loading="lazy">
+<p>Tramontana démarre, et nous n'affichons pas de références que nous n'avons pas. Nous pouvons vous montrer l'application que nous avons construite pour travailler : elle range les fichiers, calcule les devis et prépare les relances, même sans connexion.</p>
+<a class="bouton" href="/contact/">Demander un accès de démonstration</a></div>
+</section>
 
-${section(`<div class="tete"><h2>Partir du problème</h2><p class="intro">Pas besoin de cahier des charges pour nous écrire. Voici des situations courantes et ce que nous construirions pour y répondre.</p></div>
-<ul class="cas">
-<li><h3>Le stock vit dans un tableur que tout le monde modifie</h3><p>Une application de stock sur téléphone, avec un compte par personne et l'historique des mouvements.</p>${depuis("3 750")}</li>
-<li><h3>Les mêmes questions reviennent chaque jour par mail</h3><p>Un assistant qui prépare les réponses à partir de vos documents. Votre équipe relit et envoie.</p>${depuis("2 000")}</li>
-<li><h3>Personne ne vous trouve en cherchant votre métier</h3><p>Un site de cinq pages construit autour de ce que vos clients tapent dans Google.</p>${depuis("1 000")}</li>
-<li><h3>Vos documents ne doivent pas sortir de l'entreprise</h3><p>Un modèle d'IA open source installé sur votre serveur, qui fonctionne sans envoyer vos données ailleurs.</p>${depuis("5 000")}</li>
-</ul>`, "matin")}
+<section class="escale droite" id="ia">
+<svg class="constellation" viewBox="0 0 520 300" aria-hidden="true"><path pathLength="1" d="M60 280 64 40 150 26 236 48 322 82 408 128 462 170 M64 100 146 108 224 122 300 148 378 182 440 206 462 170 M150 26 146 108 M236 48 224 122 M322 82 300 148 M408 128 378 182 M64 40 64 100"/><g>${[[60,280],[64,40],[150,26],[236,48],[322,82],[408,128],[462,170],[64,100],[146,108],[224,122],[300,148],[378,182],[440,206]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 5}"/>`).join("")}</g></svg>
+<div class="carte"><h2>Intelligence artificielle</h2><p>Un assistant qui répond à partir de vos documents, ou un agent qui prépare vos factures pendant que vous faites autre chose. Quelqu'un de chez vous garde la main sur ce qui part.</p>
+<ul class="cas"><li><h3>Les mêmes questions reviennent chaque jour par mail</h3><p>Un assistant qui prépare les réponses à partir de vos documents. Votre équipe relit et envoie.</p>${depuis("2 000")}</li></ul>
+<a class="bouton" href="/intelligence-artificielle/">Solutions d'IA</a></div>
+<div class="carte"><h2>Vos données peuvent rester chez vous</h2><p>Un modèle d'IA open source s'installe sur votre propre serveur. Il fonctionne sans envoyer vos documents ailleurs.</p>${depuis("5 000")}
+<p>Et parfois, un simple bouton suffit. Le premier diagnostic est offert, et il sert aussi à vous le dire.</p></div>
+</section>
 
-<section class="vol" data-scene="vol"><div class="colle"><canvas aria-hidden="true"></canvas><div class="dans"><div class="plan"><h2>Du premier appel à la mise en ligne</h2>
+<section class="escale" id="sites">
+<div class="carte claire"><h2>Sites internet</h2><p>Des sites rapides, trouvables sur Google et que vous pouvez modifier vous-même. Vitrine, site complet avec un blog ou boutique en ligne.</p>
+<ul class="cas"><li><h3>Personne ne vous trouve en cherchant votre métier</h3><p>Un site de cinq pages construit autour de ce que vos clients tapent dans Google.</p>${depuis("1 000")}</li></ul>
+<a class="bouton" href="/sites-internet/">Création de sites</a></div>
+</section>
+
+<section class="escale methode" id="methode"><div class="tenu"><div class="plan"><h2>Du premier appel à la mise en ligne</h2>
 <ol class="etapes">
 <li><h3>Échange</h3><p>Vous racontez le problème, nous posons des questions. Si un outil existant suffit, nous vous le disons.</p><span>Premier diagnostic offert</span></li>
 <li><h3>Devis</h3><p>Il liste ce qui est fait, ce qui ne l'est pas, le nombre de jours et le prix.</p><span>Acompte de 30 % à la signature</span></li>
 <li><h3>Maquettes</h3><p>Youssef vous propose plusieurs directions graphiques. Vous choisissez, puis il dessine les écrans.</p><span>Rien n'est codé avant votre accord</span></li>
 <li><h3>Développement</h3><p>Ibrahim vous présente une version qui marche en partage d'écran. Vous dites ce qui ne va pas, il corrige.</p><span>Vous testez avant la mise en ligne</span></li>
 <li><h3>Mise en ligne</h3><p>L'outil part en service. Nous corrigeons sans frais les pannes de notre fait, et les petites retouches sont offertes pendant 30 jours.</p><span>${prix ? "Suivi mensuel en option, dès 40 € HT" : "Suivi mensuel en option"}</span></li>
-</ol><div class="feux" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div></div></section>
+</ol><div class="feux" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div></section>
 
-${section(`<div class="outil"><div><h2>Notre premier client, c'est nous</h2>
-<p>Tramontana démarre, et nous n'affichons pas de références que nous n'avons pas. Nous pouvons en revanche vous montrer les outils que nous avons construits pour travailler.</p>
-<p>Celui-ci range les fichiers des projets, calcule les devis et prépare les relances. Il s'installe sur téléphone, Windows et Mac, et marche sans connexion.</p>
-<div class="actions"><a class="bouton" href="/contact/">Demander un accès de démonstration</a></div></div>
-<figure><img src="/assets/appli.webp" width="1600" height="1000" alt="L'application interne de Tramontana : une liste de fichiers de projet, avec un menu à gauche." loading="lazy"><figcaption>Notre application interne. Fichiers et clients d'exemple.</figcaption></figure></div>`, "nuit")}
-
-<section class="bande nuit"><div class="dans"><div class="tete"><h2>Les questions qu'on nous pose avant de signer</h2><p class="intro">Chaque métier a les siennes, plus détaillées, sur sa page.</p></div>${questions([
+<section class="escale" id="questions"><div class="carte claire"><h2>Les questions qu'on nous pose avant de signer</h2>
+${questions([
   ["Combien de temps faut-il ?", "Une automatisation simple demande une journée de travail, un site de cinq pages environ quatre jours, une première version d'application une quinzaine. Le devis donne la date."],
   ["Et si je veux changer quelque chose après la livraison ?", "Les petites retouches sont offertes pendant 30 jours. Un nouveau module fait l'objet d'un devis à tarif réduit, puisque la base existe déjà. Avec un suivi mensuel, les évolutions courantes sont comprises dans vos heures."],
   ["Mes données restent-elles chez moi ?", "Elles le peuvent. Nous savons installer un modèle d'IA sur votre propre machine, et vos documents n'en sortent pas."],
   ["À qui appartient le code ?", "À vous. Il vous est remis à la livraison."],
 ])}</div></section>
-${appel("Prenez votre envol avec nous", "Parler de votre projet", "Racontez-nous ce qui vous fait perdre du temps. Le premier diagnostic est offert.")}`,
+
+<section class="escale arrivee" id="arrivee"><div class="tenu"><div class="mots"><h2>Prenez votre envol avec nous</h2><p class="intro">Racontez-nous ce qui vous fait perdre du temps. Le premier diagnostic est offert.</p><div class="actions"><a class="bouton" href="/contact/">Parler de votre projet</a></div></div></div></section>
+
+<nav class="route" aria-label="Étapes du vol"><i></i>${[["depart", "Départ"], ["applications", "Applications"], ["ia", "IA"], ["sites", "Sites"], ["methode", "Méthode"], ["questions", "Questions"], ["arrivee", "Arrivée"]].map(([id, n]) => `<a href="#${id}"><span>${n}</span></a>`).join("")}</nav>`,
     },
     {
       url: "/sites-internet/", menu: "Sites", service: "Création de site internet",

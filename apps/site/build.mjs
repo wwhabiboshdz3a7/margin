@@ -92,7 +92,7 @@ ${domaine && !x.introuvable ? `<link rel="canonical" href="${domaine}${x.url}"><
 <meta property="og:type" content="${x.article ? "article" : "website"}"><meta property="og:site_name" content="${config.nom}"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${esc(x.titre)}"><meta property="og:description" content="${esc(x.description)}">
 <meta name="theme-color" content="#5ab8fb"><script>matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.classList.add("anime")</script><link rel="icon" href="/assets/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icone-180.png">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
-${donnees(x)}<script type="module" src="/main.js"></script></head>
+${donnees(x)}<script type="module" src="/main.js"></script>${x.url === "/" ? '<link rel="modulepreload" href="/assets/vendor/three.js"><script type="module" src="/accueil.js"></script>' : ""}</head>
 <body class="${x.classe ?? ""}${config.afficherPrix ? "" : " sans-prix"}"><a class="saut" href="#contenu">Aller au contenu</a>
 ${typo(entete(x.url))}<main id="contenu">${typo(corps(x))}</main>${typo(pied)}</body></html>`;
 
@@ -104,7 +104,7 @@ const relier = (html) => html.replace(/ (href|src)="\/(?!\/)/g, ` $1="${base}`);
 for (const x of pages) ecrire(x.url.slice(1) + "index.html", relier(page(x)));
 ecrire("404.html", relier(page({ url: "/404.html", introuvable: true, noindex: true, titre: `Page introuvable | ${config.nom}`, description: "Cette page n'existe pas.", h1: "Cette page n'existe pas", intro: `L'adresse a peut-être changé. Repartez de l'<a href="/">accueil</a> ou <a href="/contact/">écrivez-nous</a>.`, html: "" })));
 ecrire("style.css", lire("src/style.css").replaceAll("url(/", "url("));
-for (const f of ["main.js", "scene.mjs", "manche.mjs"]) ecrire(f, lire("src/" + f));
+for (const f of ["main.js", "scene.mjs", "manche.mjs", "accueil.js", "vol.mjs"]) ecrire(f, lire("src/" + f));
 cpSync(join(ici, "assets"), join(dist, "assets"), { recursive: true });
 ecrire("assets/icone.svg", icone);
 ecrire("robots.txt", prod ? `User-agent: *\nAllow: /\n\nSitemap: ${domaine}/sitemap.xml\n` : "User-agent: *\nDisallow: /\n");

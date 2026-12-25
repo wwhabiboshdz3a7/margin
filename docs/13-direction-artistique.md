@@ -28,9 +28,17 @@ Le texte est toujours noir sur ciel, jamais blanc : le contraste serait trop fai
 
 ## Le décor animé
 
-Le site raconte un vol, et le défilement fait avancer l'histoire. En haut, il fait jour. Plus on descend, plus le soleil baisse derrière les montagnes et plus la nuit tombe. L'avion sort son train, la piste s'allume, il se pose au moment de « Mise en ligne ». En bas de page, il redécolle avec « Prenez votre envol avec nous ».
+L'accueil est un seul vol, en 3D, que le défilement fait avancer. Le contenu est posé autour.
 
-Le dessin est dans `apps/site/src/scene.mjs`, le mouvement dans `apps/site/src/main.js`. Si le visiteur a demandé moins d'animations dans son système, il voit des images fixes.
+1. Chargement : une carte d'embarquement se déchire.
+2. Départ : l'avion roule devant l'aérogare Tramontana et décolle.
+3. Applications : il traverse les montagnes au soleil, jusqu'au couchant.
+4. IA : il fait nuit, une manche à air se dessine dans les étoiles.
+5. Sites : le jour se lève.
+6. Méthode et questions : l'approche, puis l'atterrissage.
+7. Arrivée : « Prenez votre envol avec nous ».
+
+Les autres pages gardent le décor dessiné : ciel de jour en haut, décollage de nuit en bas. Si le visiteur a demandé moins d'animations dans son système, il voit des images fixes.
 
 ## Les formes
 
