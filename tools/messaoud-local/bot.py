@@ -2,11 +2,13 @@
 à partir des rapports du dépôt (docs/). Aucun secret ici : le token est lu
 dans tools/messaoud-local/.env ou la variable DISCORD_BOT_TOKEN.
 Bot Discord distinct de Messaoud, donc les deux tournent en même temps."""
-import asyncio, json, os, re, subprocess, sys, time
+import asyncio, base64, hashlib, io, json, os, re, subprocess, sys, time
+from datetime import date
 from pathlib import Path
 
 import discord
 import requests
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 REPO = Path(__file__).resolve().parents[2]
 DOCS = REPO / "docs"
@@ -129,22 +131,106 @@ def espace(user):
     return liens.get(qui, f"{ESPACES}{qui}/#documents")
 
 
+# Le même contenu, lu par Azzedine : chiffré dans le dépôt, ouvert avec le code gardé dans liens.json.
+# Mettre l'espace à jour sur GitHub suffit donc pour qu'Azzedine sache tout ; rien n'est à changer sur le Mac.
+COFFRE = REPO / "apps" / "espace" / "en-ligne" / "espace" / "coffre"
+# « Je viens de la part d'Ibrahim », « Ibrahim a demandé un retour de la réunion », « fais-moi le point »…
+# Cette phrase est publique : elle n'ouvre rien à elle seule, c'est le compte Discord qui compte.
+RETOUR_ASK = (r"de la part d(e|\W)?\s*ibrahim|ibrahim\b.{0,40}\b(retour|r[ée]union|le point)\b"
+              r"|\b(retour|r[ée]sum[ée]|bilan)\b.{0,20}\br[ée]union|^fais[- ]moi le point\W*$")
+ETATS = {"bloque": "bloqué", "cours": "en cours", "attente": "en attente", "prevu": "prévu", "fait": "fait"}
+
+
+def dechiffrer(cle, octets):
+    return AESGCM(cle).decrypt(octets[:12], octets[12:], None)
+
+
+def coffret(user):
+    """Le contenu de l'espace de cette personne, ou None s'il n'y a pas de code valable sur ce Mac."""
+    code = re.search(r"#cle=([a-z0-9]+)$", espace(user))
+    if not code:
+        return None
+    try:
+        octets = (COFFRE / f"{PEOPLE[user][0].lower()}.bin").read_bytes()
+        cle = hashlib.pbkdf2_hmac("sha256", code.group(1).encode(), octets[:16], 200_000)
+        return json.loads(dechiffrer(cle, octets[16:]))
+    except Exception as e:  # code changé, fichier absent ou abîmé : on répond sans
+        print("Espace illisible :", type(e).__name__, e)
+        return None
+
+
+def jour(iso):
+    return "/".join(reversed(iso.split("-")[1:]))
+
+
+def point(c):
+    """Où en est le projet et ce que la personne a à faire, en lignes de texte."""
+    moi, aujourdhui = c["moi"]["id"], date.today().isoformat()
+    lignes = ["**Où en est le projet**"]
+    lignes += [f"- {p['nom']} ({ETATS.get(p['etat'], p['etat'])}) : {p['resume']}" for p in c["projets"]]
+    lignes += ["", "**Tes prochaines étapes**"]
+    for t in sorted((t for t in c["taches"] if t["qui"] == moi), key=lambda t: t["quand"] or "9999"):
+        lignes.append(f"- {t['texte']}" + (f" (avant le {jour(t['quand'])})" if t["quand"] else "") + (f". {t['detail']}" if t["detail"] else ""))
+    dates = [d for d in c["dates"] if d["jour"] >= aujourdhui]
+    if dates:
+        lignes += ["", "**Les dates à retenir**"]
+        lignes += [f"- {jour(d['jour'])}{' à ' + d['heure'] if d['heure'] else ''} : {d['texte']}" for d in dates]
+    return lignes
+
+
+def en_messages(lignes, limite=1900):
+    """Regroupe les lignes en messages plus courts que la limite de Discord (2 000 signes)."""
+    messages, courant = [], ""
+    for l in lignes:
+        l = l[:limite]
+        if len(courant) + len(l) + 1 > limite:
+            messages.append(courant.strip())
+            courant = ""
+        courant += l + "\n"
+    return [m for m in [*messages, courant.strip()] if m]
+
+
+def retour(user):
+    """Le retour complet : (messages, pièces jointes sous forme (nom, contenu))."""
+    # Ibrahim n'a pas besoin de son propre retour : il voit ce que recevrait Amine
+    cible = BY_NAME["amine"] if user == IBRAHIM else user
+    nom, lien, c = PEOPLE[cible][0], espace(cible), coffret(cible)
+    debut = "Voici ce que reçoit Amine avec cette phrase.\n\n" if user == IBRAHIM else ""
+    if not c:
+        return [f"{debut}Salam {nom} ! Le retour de la réunion et la suite sont dans ton espace :\n{lien}\n"
+                "Si on te demande un code, Ibrahim te le donne."], []
+    lignes = [f"{debut}Salam {nom} ! Ibrahim m'a demandé de te faire le retour de la réunion et le point sur le projet.", "",
+              "**Ce qu'on a décidé à la réunion**"]
+    lignes += [f"- {titre} : {texte}" for _, liste in c["decisions"] for titre, texte in liste]
+    suite = [*point(c), "", f"Tout est dans ton espace, avec les documents à jour :\n{lien}\nGarde ce lien pour toi."]
+    pieces = []
+    for d in c["documents"]:
+        if d["fichier"].startswith("compte-rendu"):
+            try:
+                pieces.append((d["fichier"], dechiffrer(base64.b64decode(d["cle"]), (COFFRE / f"{d['id']}.bin").read_bytes())))
+            except Exception as e:
+                print("Document illisible :", type(e).__name__, e)
+    return en_messages(lignes) + en_messages(suite), pieces
+
+
 MEMORY = PRIVATE / "memoire-projet.md"   # mémoire du projet, lue à chaque réponse
 
 
-def ask_model(person, question):
-    name, role = person
+def ask_model(user, question):
+    name, role = PEOPLE[user]
     memory = MEMORY.read_text() if MEMORY.exists() else ""
     if len(memory) > 6000:  # garde le socle du début et les dernières notes
         memory = memory[:3000] + "\n…\n" + memory[-3000:]
     git_pull()
     context = retrieve(question, limit=4500)
     recents = "\n".join(nouveautes(5))
+    c = coffret(user)
+    etat = "\n".join(point(c))[:4000] if c else ""
     r = requests.post(f"{OLLAMA}/api/chat", timeout=300, json={
-        "model": MODEL, "stream": False, "keep_alive": "4h", "options": {"num_ctx": 8192},
+        "model": MODEL, "stream": False, "keep_alive": "4h", "options": {"num_ctx": 12288},
         "messages": [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": f"Mémoire du projet (prioritaire sur les rapports) :\n{memory}\n\nDerniers changements du dépôt :\n{recents}\n\nExtraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
+            {"role": "user", "content": f"État du projet à jour (prioritaire sur tout le reste) :\n{etat}\n\nMémoire du projet (prioritaire sur les rapports) :\n{memory}\n\nDerniers changements du dépôt :\n{recents}\n\nExtraits des rapports :\n{context}\n\n{name} ({role}) demande : {question}"},
         ]})
     r.raise_for_status()
     return r.json()["message"]["content"].strip()[:1900]
@@ -214,13 +300,34 @@ async def pull_loop():
         await asyncio.to_thread(git_pull)
         if nouveau_code() and not en_cours:
             print("Nouvelle version du bot : redémarrage")
-            os.execv(sys.executable, [sys.executable, *sys.argv])
+            # par lancer.sh, pour installer aussi les nouvelles dépendances
+            os.execv("/bin/zsh", ["/bin/zsh", str(Path(__file__).with_name("lancer.sh"))])
         await asyncio.sleep(600)
+
+
+async def en_prive(msg, messages, pieces=()):
+    """Envoie en message privé, et le dit dans le salon si la demande venait de là."""
+    try:
+        for m in messages[:-1]:
+            await msg.author.send(m)
+        await msg.author.send(messages[-1], files=[discord.File(io.BytesIO(b), nom) for nom, b in pieces])
+    except discord.Forbidden:
+        await msg.reply("Je n'arrive pas à t'écrire en privé. Autorise les messages privés dans les réglages de ce serveur, puis redemande-moi.")
+        return
+    if not isinstance(msg.channel, discord.DMChannel):
+        await msg.reply("Je te l'ai envoyé en message privé.")
+
+
+demarre = False
 
 
 @client.event
 async def on_ready():
+    global demarre
     print(f"{BOT_NAME} (local, {MODEL}) connecté en tant que {client.user}")
+    if demarre:   # simple reconnexion après une coupure ou une mise en veille
+        return
+    demarre = True
     client.loop.create_task(pull_loop())
     # précharge le modèle pour que la 1re réponse ne paie pas le chargement
     await asyncio.to_thread(requests.post, f"{OLLAMA}/api/generate", json={"model": MODEL, "keep_alive": "4h"}, timeout=300)
@@ -245,6 +352,11 @@ async def on_message(msg):
         with MEMORY.open("a") as f:
             f.write(f"- {note.group(1).strip()}\n")
         await msg.reply("C'est noté, inshallah je m'en souviendrai à chaque réponse.")
+        return
+
+    if re.search(RETOUR_ASK, text, re.I) and len(text) < 160:
+        await asyncio.to_thread(git_pull)
+        await en_prive(msg, *await asyncio.to_thread(retour, user))
         return
 
     relay = re.match(r"(\w+) te passe le salam", text, re.I)
@@ -282,17 +394,15 @@ async def on_message(msg):
         return
     if re.search(DOC_ASK, text, re.I) and len(text) < 60:
         lien = espace(user)
-        await msg.author.send(f"{PEOPLE[user][0]}, tous tes documents à jour (guide de prospection, compte rendu, Codeur.com et BOAMP, "
-                              f"questions du salon de thé, formations) sont dans ton espace, onglet Documents :\n{lien}\nGarde ce lien pour toi.")
-        if not in_dm:
-            await msg.reply("Je te l'ai envoyé en message privé.")
+        await en_prive(msg, [f"{PEOPLE[user][0]}, tous tes documents à jour (guide de prospection, compte rendu, Codeur.com et BOAMP, "
+                              f"questions du salon de thé, formations) sont dans ton espace, onglet Documents :\n{lien}\nGarde ce lien pour toi."])
         return
     if not text:
         return
     en_cours.add(msg.id)
     async with msg.channel.typing():
         try:
-            answer = await asyncio.to_thread(ask_model, PEOPLE[user], text)
+            answer = await asyncio.to_thread(ask_model, user, text)
         except Exception as e:
             print("Erreur modèle :", e)
             answer = "Désolé, je n'arrive pas à réfléchir pour l'instant. Réessaie dans une minute."
