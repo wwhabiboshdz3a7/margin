@@ -72,8 +72,13 @@ var horloge = time.Now
 
 func fuseau(pays string) *time.Location {
 	name := "Europe/Paris"
-	if pays == "PT" {
+	switch pays {
+	case "PT":
 		name = "Europe/Lisbon"
+	case "IE":
+		name = "Europe/Dublin"
+	case "GB":
+		name = "Europe/London"
 	}
 	loc, err := time.LoadLocation(name)
 	if err != nil {
@@ -110,7 +115,8 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 	// 1) relances dues
 	if cfg.JoursRelance > 0 {
 		for _, p := range d.Prospects {
-			if p.Statut != StEnvoye || p.RelanceCorps == "" || now.Sub(p.EnvoyeLe) < time.Duration(cfg.JoursRelance)*24*time.Hour {
+			// MessageID vide : premier mail envoyé ailleurs (importé comme déjà envoyé), on ne relance pas d'ici
+			if p.Statut != StEnvoye || p.RelanceCorps == "" || p.MessageID == "" || now.Sub(p.EnvoyeLe) < time.Duration(cfg.JoursRelance)*24*time.Hour {
 				continue
 			}
 			if !heuresDeBureau(cfg, p.Pays, now) {
@@ -125,14 +131,23 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 				continue // sa boîte est pleine aujourd'hui ou en panne : la relance attend
 			}
 			obj := firstNonEmpty(p.RelanceObjet, "Re: "+p.Objet)
-			return &tache{p, true, Email{A: p.Email, Objet: obj, Corps: p.RelanceCorps + "\n\n" + PiedDePage(b, p), InReplyTo: p.MessageID}, b}, ""
+			return &tache{p, true, Email{A: p.Email, Objet: obj, Corps: corpsFinal(b, p, p.RelanceCorps), InReplyTo: p.MessageID}, b}, ""
 		}
 	}
-	// 2) premiers emails approuvés, meilleur score d'abord
+	// 2) premiers emails approuvés, meilleur score d'abord, un seul par entreprise (domaine) et par jour
+	domainesDuJour := map[string]bool{}
+	for _, p := range d.Prospects {
+		if !p.EnvoyeLe.IsZero() && jour(p.EnvoyeLe) == jour(now) {
+			domainesDuJour[domaineEntreprise(p.Email)] = true
+		}
+	}
 	var best *Prospect
 	for _, p := range d.Prospects {
 		if p.Statut != StApprouve {
 			continue
+		}
+		if dom := domaineEntreprise(p.Email); dom != "" && domainesDuJour[dom] {
+			continue // un collègue a déjà reçu un mail aujourd'hui : celui-ci partira un autre jour
 		}
 		ok, why := PeutEnvoyer(cfg, p, c.st.blockedLocked(p.Email))
 		if !ok {
@@ -150,7 +165,7 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 	if best != nil {
 		best.Erreur = ""
 		b := c.choisirBoite(now, "")
-		return &tache{best, false, Email{A: best.Email, Objet: best.Objet, Corps: best.Corps + "\n\n" + PiedDePage(b, best)}, b}, ""
+		return &tache{best, false, Email{A: best.Email, Objet: best.Objet, Corps: corpsFinal(b, best, best.Corps)}, b}, ""
 	}
 	if horsHeures {
 		return nil, "hors heures de bureau"
@@ -160,7 +175,7 @@ func (c *Campagne) prochaineTache(now time.Time) (*tache, string) {
 
 func (c *Campagne) relancesEnAttente() bool {
 	for _, p := range c.st.D.Prospects {
-		if p.Statut == StEnvoye && p.RelanceCorps != "" && c.st.D.Config.JoursRelance > 0 {
+		if p.Statut == StEnvoye && p.RelanceCorps != "" && p.MessageID != "" && c.st.D.Config.JoursRelance > 0 {
 			return true
 		}
 	}
@@ -221,6 +236,26 @@ func (c *Campagne) boucle(ctx context.Context) {
 			continue
 		}
 
+		if !cfg.EnvoiAutorise {
+			c.st.Log("Envoi arrêté : l'envoi n'est pas autorisé dans Réglages")
+			c.Arreter()
+			return
+		}
+		// adresse importée sans vérification : on regarde au moins que le domaine reçoit des emails
+		if t.p.EmailEtat == "" && !t.relance {
+			etat := VerifierMX(t.email.A)
+			c.st.mu.Lock()
+			t.p.EmailEtat = etat
+			if etat != "ok" {
+				t.p.Statut, t.p.Erreur = StErreur, "le domaine ne reçoit pas d'email"
+				c.st.logLocked("Adresse écartée (domaine sans boîte mail) : " + t.p.Email)
+			}
+			_ = c.st.saveLocked()
+			c.st.mu.Unlock()
+			if etat != "ok" {
+				continue
+			}
+		}
 		c.set("envoi à "+t.p.Email, time.Time{})
 		id, err := Envoyer(t.boite, t.email)
 		c.st.mu.Lock()
@@ -320,8 +355,9 @@ func (c *Campagne) LireReponses() (int, error) {
 					c.st.blockLocked(pe)
 					c.st.logLocked(fmt.Sprintf("Désinscription : %s (%s)", pe, p.Entreprise))
 				} else {
-					p.Statut = StRepondu
-					c.st.logLocked(fmt.Sprintf("Réponse de %s (%s) : à traiter dans votre boîte mail", pe, p.Entreprise))
+					p.Statut, p.ReponduLe = StRepondu, time.Now()
+					p.Reponse = texteReponse(m)
+					c.st.logLocked(fmt.Sprintf("Réponse de %s (%s) : à traiter (onglet Prospects, filtre « Ont répondu »)", pe, p.Entreprise))
 				}
 				n++
 			}
@@ -329,4 +365,17 @@ func (c *Campagne) LireReponses() (int, error) {
 	}
 	_ = c.st.saveLocked()
 	return n, nil
+}
+
+// webmails : plusieurs personnes peuvent y avoir une adresse sans être de la même entreprise.
+var webmails = map[string]bool{"gmail.com": true, "googlemail.com": true, "outlook.com": true, "hotmail.com": true,
+	"live.com": true, "yahoo.com": true, "icloud.com": true, "eircom.net": true, "orange.fr": true, "free.fr": true,
+	"hotmail.fr": true, "yahoo.fr": true, "laposte.net": true, "wanadoo.fr": true, "gmx.com": true, "proton.me": true}
+
+func domaineEntreprise(email string) string {
+	_, d, ok := strings.Cut(strings.ToLower(strings.TrimSpace(email)), "@")
+	if !ok || webmails[d] {
+		return ""
+	}
+	return d
 }

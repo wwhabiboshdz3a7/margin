@@ -49,7 +49,11 @@ type Prospect struct {
 	EnvoyeLe           time.Time `json:"envoye_le,omitempty"`
 	RelanceLe          time.Time `json:"relance_le,omitempty"`
 	MessageID          string    `json:"message_id,omitempty"`
-	Boite              string    `json:"boite,omitempty"` // boîte qui a envoyé le premier email ; la relance part de la même
+	Boite              string    `json:"boite,omitempty"`       // boîte qui a envoyé le premier email ; la relance part de la même
+	PiedInclus         bool      `json:"pied_inclus,omitempty"` // mail importé qui a déjà son pied de désinscription
+	Reponse            string    `json:"reponse,omitempty"`     // début de la réponse reçue
+	ReponduLe          time.Time `json:"repondu_le,omitempty"`
+	ReponseBrouillon   string    `json:"reponse_brouillon,omitempty"` // réponse proposée par l'IA, à relire
 	Erreur             string    `json:"erreur,omitempty"`
 	CreeLe             time.Time `json:"cree_le"`
 }
@@ -85,7 +89,9 @@ type Config struct {
 	APICle           string   `json:"api_cle"`
 	APIModele        string   `json:"api_modele"`
 	PaysConsentement []string `json:"pays_consentement"`
-	Boites           []Boite  `json:"boites"` // boîtes en plus de la principale : les envois tournent entre toutes
+	Boites           []Boite  `json:"boites"`         // boîtes en plus de la principale : les envois tournent entre toutes
+	EnvoiAutorise    bool     `json:"envoi_autorise"` // coupé par défaut : rien ne part tant que ce n'est pas coché
+	sansJSON         bool     // appel à l'IA qui attend du texte libre (brouillon de réponse)
 }
 
 func defaultConfig() Config {
@@ -95,6 +101,7 @@ func defaultConfig() Config {
 		IA: IAOllama, OllamaURL: "http://127.0.0.1:11434", Modele: "agence",
 		APIURL: "https://openrouter.ai/api/v1", APIModele: "qwen/qwen4-35b-a3b",
 		PaysConsentement: []string{"ES", "IT"},
+		NomAgence:        "Tramontana", Expediteur: "Amine",
 		Offre: "Agence web basée à Toulouse : sites sur mesure et surtout applications d'IA pour les entreprises " +
 			"(assistants internes sur les documents de l'entreprise, automatisation de tâches répétitives, " +
 			"outils métier connectés à leurs données).",
@@ -115,10 +122,22 @@ type Data struct {
 	Journal    []LogLine      `json:"journal"`
 }
 
+func clesDoublon(p *Prospect) []string {
+	if e := strings.ToLower(strings.TrimSpace(p.Email)); e != "" {
+		return []string{"e:" + e}
+	}
+	k := []string{"n:" + strings.ToLower(strings.TrimSpace(p.Entreprise)) + "|" + p.Pays}
+	if p.SIREN != "" {
+		k = append(k, "s:"+p.SIREN)
+	}
+	return k
+}
+
 type Store struct {
-	mu   sync.Mutex
-	path string
-	D    Data
+	index map[string]bool // clés de doublon, construites au premier ajout
+	mu    sync.Mutex
+	path  string
+	D     Data
 }
 
 func OpenStore(dir string) (*Store, error) {
@@ -180,15 +199,25 @@ func (s *Store) findLocked(id int) *Prospect {
 	return nil
 }
 
-// addLocked ajoute un prospect s'il n'existe pas déjà (même SIREN, même email ou même nom+pays).
+// addLocked ajoute un prospect s'il n'existe pas déjà : même email ; sans email, même SIREN ou même nom+pays.
+// Deux personnes d'une même entreprise, avec deux adresses différentes, sont gardées toutes les deux.
 func (s *Store) addLocked(p *Prospect) bool {
-	key := strings.ToLower(strings.TrimSpace(p.Entreprise)) + "|" + p.Pays
-	for _, o := range s.D.Prospects {
-		if (p.SIREN != "" && o.SIREN == p.SIREN) ||
-			(p.Email != "" && strings.EqualFold(o.Email, p.Email)) ||
-			strings.ToLower(strings.TrimSpace(o.Entreprise))+"|"+o.Pays == key {
+	if s.index == nil {
+		s.index = map[string]bool{}
+		for _, o := range s.D.Prospects {
+			for _, k := range clesDoublon(o) {
+				s.index[k] = true
+			}
+		}
+	}
+	cles := clesDoublon(p)
+	for _, k := range cles {
+		if s.index[k] {
 			return false
 		}
+	}
+	for _, k := range cles {
+		s.index[k] = true
 	}
 	p.ID = s.D.NextID
 	s.D.NextID++

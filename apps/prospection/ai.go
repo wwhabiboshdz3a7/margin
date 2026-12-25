@@ -51,10 +51,12 @@ func apiChat(cfg *Config, system, user string) (string, error) {
 		return "", fmt.Errorf("%w : l'adresse de l'API doit commencer par https://", errIA)
 	}
 	req := map[string]any{
-		"model":           cfg.APIModele,
-		"messages":        []ollamaMsg{{"system", system}, {"user", user}},
-		"temperature":     0.5,
-		"response_format": map[string]string{"type": "json_object"},
+		"model":       cfg.APIModele,
+		"messages":    []ollamaMsg{{"system", system}, {"user", user}},
+		"temperature": 0.5,
+	}
+	if !cfg.sansJSON {
+		req["response_format"] = map[string]string{"type": "json_object"}
 	}
 	if base.Hostname() == "openrouter.ai" { // options propres à OpenRouter
 		req["reasoning"] = map[string]bool{"enabled": false}
@@ -104,15 +106,59 @@ func apiChat(cfg *Config, system, user string) (string, error) {
 	}
 }
 
+// Modèles Qwen par ordre de préférence, si celui des réglages n'est pas installé.
+var preferencesOllama = []string{"agence", "qwen4", "qwen3.8:27b", "qwen3.6:35b", "qwen3.5:35b", "qwen3.6", "qwen3.5:9b", "qwen3:8b", "qwen"}
+
+// modeleInstalle : le meilleur modèle Qwen présent dans Ollama, ou "" si aucun.
+func modeleInstalle(cfg *Config) string {
+	var tags struct {
+		Models []struct {
+			Name string `json:"name"`
+		} `json:"models"`
+	}
+	res, err := ollamaClient.Get(strings.TrimRight(cfg.OllamaURL, "/") + "/api/tags")
+	if err != nil {
+		return ""
+	}
+	defer res.Body.Close()
+	if json.NewDecoder(res.Body).Decode(&tags) != nil {
+		return ""
+	}
+	for _, pref := range preferencesOllama {
+		for _, m := range tags.Models {
+			n := strings.TrimSuffix(m.Name, ":latest")
+			if n == pref || strings.HasPrefix(n, pref) {
+				return n
+			}
+		}
+	}
+	return ""
+}
+
 func ollamaChat(cfg *Config, system, user string) (string, error) {
-	body, _ := json.Marshal(map[string]any{
-		"model":    cfg.Modele,
-		"messages": []ollamaMsg{{"system", system}, {"user", user}},
-		"stream":   false,
-		"format":   "json",
-		"think":    false,
-		"options":  map[string]any{"temperature": 0.5, "num_ctx": 8192},
-	})
+	out, err := ollamaChatModele(cfg, cfg.Modele, system, user)
+	if err != nil && strings.Contains(err.Error(), "n'est pas installé") {
+		// modèle des réglages absent : on prend le meilleur Qwen installé plutôt que de bloquer
+		if m := modeleInstalle(cfg); m != "" && m != cfg.Modele {
+			return ollamaChatModele(cfg, m, system, user)
+		}
+	}
+	return out, err
+}
+
+func ollamaChatModele(cfg *Config, modele, system, user string) (string, error) {
+	req := map[string]any{
+		"model":      modele,
+		"keep_alive": "30m", // un gros modèle met du temps à charger : on le garde en mémoire entre deux prospects
+		"messages":   []ollamaMsg{{"system", system}, {"user", user}},
+		"stream":     false,
+		"think":      false,
+		"options":    map[string]any{"temperature": 0.5, "num_ctx": 8192},
+	}
+	if !cfg.sansJSON {
+		req["format"] = "json"
+	}
+	body, _ := json.Marshal(req)
 	res, err := ollamaClient.Post(strings.TrimRight(cfg.OllamaURL, "/")+"/api/chat", "application/json", bytes.NewReader(body))
 	if err != nil {
 		return "", fmt.Errorf("%w : Ollama ne répond pas (%v), lancer d'abord l'assistant Qwen / l'appli Ollama", errIA, err)
@@ -122,7 +168,7 @@ func ollamaChat(cfg *Config, system, user string) (string, error) {
 	if res.StatusCode != 200 {
 		msg := strings.TrimSpace(string(b))
 		if strings.Contains(msg, "not found") {
-			msg += fmt.Sprintf(" : le modèle « %s » n'est pas installé (voir Réglages > Modèle)", cfg.Modele)
+			msg += fmt.Sprintf(" : le modèle « %s » n'est pas installé (voir Réglages > Modèle)", modele)
 		}
 		return "", fmt.Errorf("%w : Ollama : %s", errIA, msg)
 	}

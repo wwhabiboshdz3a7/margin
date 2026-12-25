@@ -95,6 +95,9 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("POST /api/chercher/osm", a.chercherOSM)
 	m.HandleFunc("POST /api/importer", a.importer)
 	m.HandleFunc("POST /api/prospect", a.majProspect)
+	m.HandleFunc("GET /api/prospect/{id}", a.prospectDetail)
+	m.HandleFunc("GET /api/plan", a.plan)
+	m.HandleFunc("POST /api/repondre", a.envoyerReponse)
 	m.HandleFunc("POST /api/action", a.action)
 	m.HandleFunc("POST /api/envoi/lancer", a.lancer)
 	m.HandleFunc("POST /api/envoi/arreter", func(w http.ResponseWriter, r *http.Request) { a.camp.Arreter(); a.st.Log("Envoi arrêté"); ok(w, nil) })
@@ -167,7 +170,7 @@ func (a *App) etat(w http.ResponseWriter, r *http.Request) {
 	ps := make([]prospectVue, 0, len(a.st.D.Prospects))
 	for _, p := range a.st.D.Prospects {
 		cp := *p
-		cp.Extrait = ""
+		cp.Extrait, cp.Corps, cp.RelanceCorps, cp.Note, cp.Reponse, cp.ReponseBrouillon = "", "", "", "", "", ""
 		v := prospectVue{Prospect: &cp, ConsentementRequis: consentementRequis(&a.st.D.Config, p.Pays)}
 		v.PeutPartir, v.Bloque = PeutEnvoyer(&a.st.D.Config, p, a.st.blockedLocked(p.Email))
 		ps = append(ps, v)
@@ -291,12 +294,21 @@ func (a *App) importer(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err)
 		return
 	}
-	ps, err := ImporterCSV(q.CSV, q.Pays)
+	res, err := ImporterCSV(q.CSV, q.Pays)
 	if err != nil {
 		fail(w, 400, err)
 		return
 	}
-	ok(w, map[string]int{"ajoutes": a.ajouter(ps), "trouves": len(ps)})
+	a.st.mu.Lock()
+	for _, e := range res.ListeNoire {
+		a.st.blockLocked(e)
+	}
+	if len(res.ListeNoire) > 0 {
+		a.st.logLocked(fmt.Sprintf("%d adresse(s) ou domaine(s) ajoutés à la liste « ne jamais écrire »", len(res.ListeNoire)))
+	}
+	_ = a.st.saveLocked()
+	a.st.mu.Unlock()
+	ok(w, map[string]int{"ajoutes": a.ajouter(res.Prospects), "trouves": len(res.Prospects), "liste_noire": len(res.ListeNoire)})
 }
 
 func (a *App) majProspect(w http.ResponseWriter, r *http.Request) {
@@ -317,6 +329,7 @@ func (a *App) majProspect(w http.ResponseWriter, r *http.Request) {
 	p.SiteWeb, p.Contact, p.Fonction, p.Email = q.SiteWeb, q.Contact, q.Fonction, strings.TrimSpace(q.Email)
 	p.Note, p.Objet, p.Corps, p.RelanceObjet, p.RelanceCorps = q.Note, q.Objet, q.Corps, q.RelanceObjet, q.RelanceCorps
 	p.Consentement, p.PreuveConsentement = q.Consentement, q.PreuveConsentement
+	p.PiedInclus = p.PiedInclus && piedPresent(p.Corps) // pied retiré à la main : on remet le nôtre
 	if q.Score >= 0 && q.Score <= 100 {
 		p.Score = q.Score
 	}
@@ -338,6 +351,13 @@ func (a *App) action(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch q.Action {
+	case "repondre":
+		if err := a.lancerReponses(q.IDs); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		ok(w, nil)
+		return
 	case "enrichir", "rediger", "preparer":
 		// on ne réécrit jamais un prospect déjà contacté ou désinscrit
 		a.st.mu.Lock()
@@ -494,6 +514,10 @@ func (a *App) lancer(w http.ResponseWriter, r *http.Request) {
 	}
 	if cfg.NomAgence == "" || cfg.Adresse == "" {
 		fail(w, 400, fmt.Errorf("renseigner le nom de l'agence et l'adresse postale (obligatoires dans chaque email)"))
+		return
+	}
+	if !cfg.EnvoiAutorise {
+		fail(w, 400, fmt.Errorf("l'envoi est coupé : cocher « Autoriser l'envoi » dans Réglages une fois le feu vert donné"))
 		return
 	}
 	a.camp.Demarrer()

@@ -26,6 +26,7 @@ var reglesPays = map[string]string{
 	"FR": "France : email B2B sans consentement préalable permis si le message concerne la fonction de la personne, avec identité de l'expéditeur et moyen simple de se désinscrire (CNIL).",
 	"ES": "Espagne : consentement préalable exigé pour tout email commercial, même entre entreprises (LSSI art. 21). Sans consentement noté, l'envoi est bloqué.",
 	"IT": "Italie : consentement préalable exigé, y compris pour les adresses d'entreprise (Codice privacy art. 130, Garante). Sans consentement noté, l'envoi est bloqué.",
+	"IE": "Irlande : email B2B permis vers l'adresse d'une société (personne morale) avec identité de l'expéditeur et désinscription ; consentement exigé pour un indépendant ou une adresse privée (S.I. 336/2011, reg. 13).",
 	"PT": "Portugal : envoi permis aux adresses génériques d'entreprise avec désinscription ; consentement exigé pour l'adresse personnelle d'un salarié (DL 7/2004).",
 }
 
@@ -47,6 +48,8 @@ func PeutEnvoyer(cfg *Config, p *Prospect, bloque bool) (bool, string) {
 		return false, "pas d'adresse email"
 	case p.EmailEtat == "sans-mx" || p.EmailEtat == "invalide":
 		return false, "adresse invalide (le domaine ne reçoit pas d'email)"
+	case p.EmailEtat == "devine":
+		return false, "adresse devinée, pas vérifiée : la corriger ou la vérifier avant l'envoi"
 	case bloque:
 		return false, "adresse désinscrite ou en liste noire"
 	case consentementRequis(cfg, p.Pays) && !p.Consentement:
@@ -89,4 +92,12 @@ func estDesinscription(texte string) bool {
 		}
 	}
 	return false
+}
+
+// corpsFinal : le mail tel qu'il part, avec notre pied légal sauf si le mail importé a déjà le sien.
+func corpsFinal(cfg *Config, p *Prospect, corps string) string {
+	if p.PiedInclus {
+		return corps
+	}
+	return corps + "\n\n" + PiedDePage(cfg, p)
 }

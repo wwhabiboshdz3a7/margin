@@ -6,3 +6,5 @@ node_modules/
 __pycache__/
 # Dépôt public : les documents privés de l'agence restent sur le Mac d'Ibrahim
 .messaoud/
+apps/prospection/donnees/
+apps/prospection/Prospection.exe
