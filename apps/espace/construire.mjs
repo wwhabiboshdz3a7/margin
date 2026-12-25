@@ -49,12 +49,13 @@ garder("etat.json", etat);
 const parDate = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 for (const [id, { prives = {}, ...p }] of Object.entries(c.personnes)) {
   const coffret = {
-    moi: { id, ...p },
+    moi: { id, nom: p.nom, role: p.role, mot: p.mot, simple: p.simple },
     equipe: Object.entries(c.personnes).map(([k, v]) => ({ id: k, nom: v.nom, role: v.role })),
     projets: [...c.projets, ...(prives.projets ?? [])],
     taches: [...(prives.taches ?? []), ...c.taches].map(([qui, projet, texte, quand, detail]) => ({ qui, projet, texte, quand, detail })),
     dates: [...c.dates, ...(prives.dates ?? [])].sort(parDate).map(([jour, heure, texte, projet]) => ({ jour, heure, texte, projet })),
     decisions: c.decisions, phrases: c.phrases, discord: c.lienDiscord,
+    github: p.github, liens: p.liens?.map(([h, l]) => [h, l.map(([a, u, d]) => [a, u.replace(/@@CODE:(\w+)@@/, (_, q) => codes[q]), d])]),
     documents: documents.filter((d) => d.pour.includes(id)).map(({ pour, ...d }) => d),
   };
   const sel = randomBytes(16);

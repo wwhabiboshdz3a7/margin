@@ -49,7 +49,7 @@ Règles :
 - Appuie-toi uniquement sur les extraits des rapports fournis. Si l'info n'y est pas, dis-le simplement.
 - N'invente jamais de chiffres, d'avis ou de références clients : écris « À COMPLÉTER ».
 - Ne donne jamais de token, mot de passe ou clé. Tu ne modifies rien : pour les accès ou l'installation, renvoie vers Ibrahim.
-- Les documents s'envoient en PDF. Ne donne jamais de lien claude.ai ni d'« artifact », et ne mentionne jamais Claude dans un support.
+- Pour un document, renvoie vers l'espace de la personne (onglet Documents) : écris-lui « demande-moi "mes documents" ». Ne donne jamais de lien claude.ai ni d'« artifact », et ne mentionne jamais Claude dans un support.
 - 1 500 caractères maximum."""
 
 
@@ -116,12 +116,19 @@ def retrieve(question, limit=7000):
     return "\n\n".join(picked)
 
 
-PRIVATE_DOCS = [  # (commande, PDF dans .messaoud/docs/, phrase d'envoi)
-    (r"compte[- ]rendu", "compte-rendu-reunion-24-decembre.pdf", "Voici le compte rendu de la réunion du 24 décembre :"),
-    (r"guide codeur|boamp", "guide-codeur-et-boamp.pdf", "Voici le guide Codeur.com et BOAMP :"),
-    (r"questions? (du |pour le )?salon", "questions-salon-de-the.pdf", "Voici les questions pour le salon de thé :"),
-    (r"formations?|certificats?", "formations-et-certificats.pdf", "Voici les formations et certificats :"),
-]
+# Les documents sont dans l'espace de chacun sur GitHub Pages, chiffrés, à jour à chaque mise en ligne.
+ESPACES = "https://wwhabiboshdz3a7.github.io/margin/"
+DOC_ASK = r"guide|compte[- ]rendu|codeur|boamp|questions? (du |pour le )?salon|formations?|certificats?|missions|documents?|mon espace|dashboard|\blien"
+
+
+def espace(user):
+    # .messaoud/liens.json (hors Git) : {"amine": "https://…/amine/#cle=…"} ; sinon l'adresse sans code
+    qui = PEOPLE[user][0].lower()
+    f = PRIVATE / "liens.json"
+    liens = json.loads(f.read_text()) if f.exists() else {}
+    return liens.get(qui, f"{ESPACES}{qui}/#documents")
+
+
 MEMORY = PRIVATE / "memoire-projet.md"   # mémoire du projet, lue à chaque réponse
 
 
@@ -267,29 +274,19 @@ async def on_message(msg):
     if pick and int(pick.group(1)) in reports:
         await msg.channel.send(files=[discord.File(reports[int(pick.group(1))])])
         return
-    if re.search(r"guide (de )?prospection", text, re.I) and len(text) < 40:
-        await asyncio.to_thread(git_pull)
-        guide = [f for f in (PRIVATE / "docs/guide-prospection.pdf", DOCS / "06-guide-prospection.pdf") if f.exists()][:1]  # version privée d'abord
-        await msg.channel.send(f"Voici le guide de prospection en PDF, {PEOPLE[user][0]}. Déroule-le étape par étape :",
-                               files=[discord.File(f) for f in guide])
-        return
     if re.search(r"pr[ée]sentation (pour |d'|de )?amine", text, re.I) and len(text) < 50:
         await asyncio.to_thread(git_pull)
         docs = [f for f in (DOCS / "08-presentation-amine.pdf", DOCS / "08-presentation-amine.md") if f.exists()]
         await msg.channel.send("Voici la présentation d'Ibrahim pour Amine (vocabulaire, PWA, GitHub, IA, agents, canaux), en PDF :",
                                files=[discord.File(f) for f in docs])
         return
-    if (re.search(r"missions (pour |d'|de )?amine", text, re.I) or
-            (PEOPLE[user][0] == "Amine" and re.search(r"mes missions", text, re.I))) and len(text) < 50:
-        await asyncio.to_thread(git_pull)
-        docs = [f for f in (PRIVATE / "docs/10-missions-amine.pdf",) if f.exists()]
-        await msg.channel.send("Voici les missions d'Amine, dans l'ordre :", files=[discord.File(f) for f in docs])
+    if re.search(DOC_ASK, text, re.I) and len(text) < 60:
+        lien = espace(user)
+        await msg.author.send(f"{PEOPLE[user][0]}, tous tes documents à jour (guide de prospection, compte rendu, Codeur.com et BOAMP, "
+                              f"questions du salon de thé, formations) sont dans ton espace, onglet Documents :\n{lien}\nGarde ce lien pour toi.")
+        if not in_dm:
+            await msg.reply("Je te l'ai envoyé en message privé.")
         return
-    for motif, nom, legende in PRIVATE_DOCS:  # actifs seulement quand le PDF est dans .messaoud/docs/
-        f = PRIVATE / "docs" / nom
-        if f.exists() and re.search(motif, text, re.I) and len(text) < 50:
-            await msg.channel.send(legende, files=[discord.File(f)])
-            return
     if not text:
         return
     en_cours.add(msg.id)
