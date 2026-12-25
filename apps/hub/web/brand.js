@@ -3,6 +3,7 @@
 // docs/03-directions-artistiques.md, renommées pour l'international
 // (v3, 20 déc. 2026 : chaque DA a sa propre structure).
 // Nom et DA provisoires retenus le 22 déc. 2026 : Tramontana (choix final : Youssef).
+// DA de Tramontana refaite le 23 déc. 2026 : la manche à air remplace le style terminal.
 // Dans l'appli : menu « Identité » pour essayer chaque DA.
 // Quand la DA sera choisie : mettre son id dans DEFAULT ci-dessous
 // (et le nom dans manifest.webmanifest + desktop/package.json).
@@ -13,7 +14,7 @@
   // Petits logos (viewBox 48×48). {a} = couleur d'accent, {i} = couleur du trait.
   const marks = {
     atelier: `<rect x="9" y="9" width="30" height="30" rx="3" fill="none" stroke="{i}" stroke-width="3.5"/><rect x="19" y="19" width="10" height="10" rx="1" fill="{a}"/>`,
-    tramontana: `<path d="M6 30C13 17 21 17 27 25S39 34 43 18" fill="none" stroke="{i}" stroke-width="3.5" stroke-linecap="round"/><path d="M8 38C16 31 24 31 30 35" fill="none" stroke="{a}" stroke-width="3" stroke-linecap="round"/>`,
+    tramontana: `<path d="M5 6h4.5v38H5zM13 8l9.2 1.6v18.8L13 30zM25.2 10.2l7.8 1.4v14.8l-7.8 1.4zM36 12.1l7 1.3v11.2l-7 1.3z" fill="{i}"/>`,
     cotto: `<rect x="6" y="12" width="17" height="9" fill="{a}"/><rect x="25" y="12" width="17" height="9" fill="{i}"/><rect x="15" y="23" width="17" height="9" fill="{i}"/><rect x="6" y="34" width="17" height="9" fill="{i}"/><rect x="25" y="34" width="17" height="9" fill="{a}"/>`,
     cobalto: `<path d="M24 5L40 24 24 43 8 24Z" fill="none" stroke="{i}" stroke-width="3"/><path d="M24 15L31 24 24 33 17 24Z" fill="{a}"/>`,
     squadra: `<path d="M12 7V39H41" fill="none" stroke="{i}" stroke-width="6" stroke-linejoin="miter"/><path d="M12 39L30 21" stroke="{a}" stroke-width="3"/>`,
@@ -43,11 +44,11 @@
   };
 
   const themes = [
-    D({ id: "tramontana", name: "Tramontana", tagline: "Software that moves fast", idea: "Noir et blanc inversé : fond noir profond, texte blanc, filets fins, tout en police mono comme une console.",
-        bg: "#000000", ink: "#F2F2F2", muted: "#8A8A8A", line: "#2E2E2E", card: "#0B0B0B", side: "#000000", sideInk: "#F2F2F2", sl: "1px solid #2E2E2E", dark: true,
-        accent: "#FFFFFF", accentInk: "#000000", btn: "#FFFFFF", btnInk: "#000000", navOn: "#FFFFFF", navOnInk: "#000000",
-        r: "0", rb: "0", title: "IBM Plex Mono", body: "IBM Plex Mono", tw: 600, h1: "2rem", tls: "-0.03em", gf: "IBM+Plex+Mono:wght@400;600",
-        css: `.view.on h1::before{content:"> "}.brand-name::after{content:"_";animation:blink 1.1s steps(1) infinite}` }),
+    D({ id: "tramontana", name: "Tramontana", tagline: "Sites, applis et IA sur mesure", idea: "Une manche à air dans un ciel balayé par le vent : noir et blanc sur bleu ciel, titres larges, aplats francs. Voir docs/13-direction-artistique.md.",
+        bg: "#FFFFFF", ink: "#0A0A0A", muted: "#4A5158", line: "#C9D3DB", card: "#EDF7FF", side: "#74C5FF", sideInk: "#0A0A0A",
+        accent: "#0A0A0A", accentInk: "#FFFFFF", btn: "#0A0A0A", btnInk: "#FFFFFF", navOn: "#0A0A0A", navOnInk: "#FFFFFF",
+        r: "0", rb: "0", title: "Archivo", body: "Archivo", tw: 750, h1: "2.3rem", tls: "-0.03em", gf: "Archivo:wdth,wght@100..125,400..800",
+        css: `h1,.brand-name,.drop-main strong{font-stretch:118%}.brand-name{font-size:1.3rem}.nav{font-weight:600}.nav small{font-weight:400}.nav.on{clip-path:polygon(0 0,100% 8%,100% 92%,0 100%)}.muted,.brand-tag,.nav small{opacity:1}.side-foot .muted{opacity:1}` }),
     D({ id: "squadra", name: "Squadra", tagline: "One team, built square", idea: "Noir et blanc pur, comme un plan d'architecte : trame millimétrée, traits noirs épais, angles droits, titres en police de terminal.",
         bg: "#FFFFFF", ink: "#000000", muted: "#555555", line: "#000000", card: "#FFFFFF", side: "#FFFFFF", sideInk: "#000000", sl: "2px solid #000000",
         accent: "#000000", accentInk: "#FFFFFF", btn: "#000000", btnInk: "#FFFFFF", navOn: "#000000", navOnInk: "#FFFFFF",
