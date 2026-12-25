@@ -1,10 +1,11 @@
-// L'accueil : relie le défilement au vol en 3D, et s'occupe du chargement.
+// L'accueil : relie le défilement au film du vol, et s'occupe du chargement.
+import { creerFilm } from "./film.mjs";
 const racine = document.documentElement, anime = racine.classList.contains("anime");
 const escales = [...document.querySelectorAll(".escale")];
 const route = document.querySelector(".route"), liens = [...route.querySelectorAll("a")];
 const etapes = [...document.querySelectorAll(".etapes li")], feux = [...document.querySelectorAll(".feux i")];
 const billet = document.querySelector(".billet"), ecran = document.querySelector(".embarquement");
-const mots = document.querySelector(".depart .mots"), trace = document.querySelector(".constellation");
+const mots = document.querySelector(".depart .mots");
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,7 +27,6 @@ function habiller(f) {
   etapes.forEach((li, i) => { li.classList.toggle("ici", i === k); li.classList.toggle("passee", i < k); });
   feux.forEach((x, i) => x.classList.toggle("allume", i <= k));
   const s = borne((f - 0.06) / 0.15); mots.style.opacity = 1 - s; mots.style.transform = `translateY(${-s * 90}px)`; mots.inert = s > 0.9;
-  trace.style.setProperty("--trace", borne((f - 1.95) / 0.75));
 }
 
 const charge = (x) => billet.style.setProperty("--charge", x);
@@ -47,50 +47,50 @@ async function dechirer() {
 
 async function lancer() {
   mesurer(); habiller(position());
-  const debut = performance.now();
-  if (anime) { charge(0.25); racine.style.overflow = "hidden"; }
-  let vol = null;
+  const debut = performance.now(), cadre = document.querySelector(".ciel-fixe"), toile = document.getElementById("vol");
+  let film = null, f = position(), bx = 0, by = 0, sx = 0, sy = 0, avant = 0, fige = -1, sens = 1;
+  // En haut de page, le film commence par le roulage ; ailleurs, on ouvre directement au bon endroit.
+  const roulage = anime && f < 0.3; if (roulage) f = -0.5;
+  if (anime) { charge(0.12); racine.style.overflow = "hidden"; }
   try {
-    const { creerVol } = await import("./vol.mjs");
-    charge(0.6);
-    await Promise.race([document.fonts.load("800 40px Archivo"), pause(1500)]);
-    vol = creerVol(document.getElementById("vol"));
-  } catch (e) { console.warn("Décor 3D indisponible :", e.message); } // le dégradé de fond reste en place
+    film = creerFilm(toile);
+    const pret = film.ouvrir(f, roulage ? 0.1 : f, (x) => charge(0.12 + x * 0.8));
+    // sur une connexion lente, on n'attend pas plus de six secondes : l'image d'ouverture est déjà là
+    if ((await Promise.race([pret, pause(anime ? 6000 : 1e6).then(() => "lent")])) === "lent") pret.catch(() => {});
+    await Promise.race([document.fonts.load("800 40px Archivo"), pause(800)]);
+  } catch (e) { film = null; console.warn("Film indisponible :", e.message); } // l'image fixe du fond reste en place
 
-  let f = position(), entree = anime && f < 0.3 ? 1 : 0, elan = 0, sx = 0, sy = 0, bx = 0, by = 0, avant = 0, fige = -1;
-  const dessine = (t) => { const n = vol.dessiner({ f, t, elan, sourisX: sx, sourisY: sy, entree: entree ** 2 }); racine.classList.toggle("nuit-3d", n > 0.7); };
-  const redimensionner = () => {
-    mesurer();
-    const c = document.querySelector(".ciel-fixe"); vol?.taille(c.clientWidth, c.clientHeight);
-    if (!anime) { fige = -1; suivre(); }
-  };
+  const redimensionner = () => { mesurer(); film?.taille(cadre.clientWidth, cadre.clientHeight); if (!anime) { fige = -1; suivre(); } };
   // Animations réduites : une image fixe par partie.
-  function suivre() { const p = position(); habiller(p); const i = Math.floor(Math.min(p, 6.99)); if (vol && i !== fige) { fige = i; f = i + (i ? 0.3 : 0); dessine(1); } }
+  function suivre() { const p = position(); habiller(p); const i = Math.floor(Math.min(p, 6.99)); if (film && i !== fige) { fige = i; film.arret(i + (i ? 0.45 : 0)); } }
   redimensionner();
   new ResizeObserver(() => { mesurer(); }).observe(document.querySelector("main"));
   addEventListener("resize", redimensionner);
   if (!anime) { addEventListener("scroll", suivre, { passive: true }); return; }
 
-  if (vol) dessine(0);
-  charge(0.9);
-  let ouvert = false, lent = 0;
+  let ouvert = false, depart = 0;
   const image = (ms) => {
     requestAnimationFrame(image);
     const dt = Math.min(0.05, (ms - avant) / 1000); avant = ms;
-    const but = position(), pas = (but - f) * (1 - Math.exp(-dt * 5));
-    // un saut par le menu ne traverse pas tout le vol au ralenti
-    f = Math.abs(but - f) > 1.6 ? but - Math.sign(but - f) * 0.5 : f + pas;
-    elan += (pas / Math.max(dt, 0.008) - elan) * 0.08; sx += (bx - sx) * 0.04; sy += (by - sy) * 0.04;
-    if (ouvert) entree = Math.max(0, entree - dt / 2.2);
-    habiller(f);
-    if (vol && scrollY < haut[6][0] + haut[6][1]) dessine(ms / 1000);
-    // machine lente : on dessine moins de points plutôt que de saccader
-    if (ouvert && dt > 0.026) { if (++lent === 45) vol?.alleger(); } else if (lent < 45) lent = Math.max(0, lent - 0.5);
+    const but = position(), f0 = f;
+    if (f < 0 && but < 0.3) { // le roulage et l'envol se jouent seuls, une fois la carte déchirée
+      if (ouvert) { depart ||= ms; const k = borne((ms - depart) / 2600); f = -0.5 * (1 - k) ** 1.7; if (k === 1) f = 0; }
+    } else {
+      // un saut par le menu ne traverse pas tout le vol au ralenti
+      f = Math.abs(but - f) > 1.6 ? but - Math.sign(but - f) * 0.5 : f + (but - f) * (1 - Math.exp(-dt * 6));
+      if (Math.abs(but - f) < 0.0004) f = but;
+    }
+    if (f !== f0) sens = Math.sign(f - f0);
+    sx += (bx + Math.sin(ms / 2600) * 0.5 - sx) * 0.04; sy += (by + Math.cos(ms / 3100) * 0.5 - sy) * 0.04;
+    habiller(Math.max(0, f));
+    if (film && scrollY < haut[6][0] + haut[6][1]) film.dessiner(f, sens, sx, sy);
   };
   requestAnimationFrame(image);
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { bx = (e.clientX / innerWidth) * 2 - 1; by = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
   await Promise.race([pause(Math.max(0, 1300 - (performance.now() - debut))), new Promise((r) => ecran.addEventListener("click", r, { once: true }))]);
-  ouvert = true; racine.style.overflow = "";
+  film?.remplir();
+  setTimeout(() => { ouvert = true; }, 700);
+  racine.style.overflow = "";
   await dechirer();
 }
 lancer();

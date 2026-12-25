@@ -2,9 +2,11 @@
 const p = (...x) => x.map((t) => `<p>${t}</p>`).join("");
 const bloc = (titre, corps) => `<div class="colonnes"><h2>${titre}</h2><div class="corps">${corps}</div></div>`;
 const section = (html, cls = "") => `<section class="bande ${cls}"><div class="dans">${html}</div></section>`;
-// La fin de chaque page : la piste de nuit, et l'avion qui décolle pendant qu'on descend.
+// Une vue du film derrière un texte : paysage pour les écrans larges, portrait pour les téléphones.
+export const fond = (nom, tard = "") => `<picture class="fond" aria-hidden="true"><source media="(max-width:899px)" srcset="/assets/vues/${nom}-haut.webp" width="780" height="1200"><img src="/assets/vues/${nom}.webp" width="1920" height="800" alt=""${tard}></picture>`;
+// La fin de chaque page : l'avion de nuit.
 const appel = (titre, bouton = "Parler de votre projet", texte = "") =>
-  `<section class="envol" data-scene="envol"><div class="colle"><canvas aria-hidden="true"></canvas><div class="dans"><h2>${titre}</h2>${texte ? `<p class="intro">${texte}</p>` : ""}<a class="bouton" href="/contact/">${bouton}</a></div></div></section>`;
+  `<section class="envol">${fond("nuit", ' loading="lazy"')}<div class="dans"><h2>${titre}</h2>${texte ? `<p class="intro">${texte}</p>` : ""}<a class="bouton" href="/contact/">${bouton}</a></div></section>`;
 const questions = (liste) => `<div class="questions">${liste.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>`;
 
 // Le chargement de l'accueil : une carte d'embarquement, déchirée quand le décor est prêt.
@@ -42,7 +44,6 @@ ${embarquement}
 </section>
 
 <section class="escale droite" id="ia">
-<svg class="constellation" viewBox="0 0 520 300" aria-hidden="true"><path pathLength="1" d="M60 280 64 40 150 26 236 48 322 82 408 128 462 170 M64 100 146 108 224 122 300 148 378 182 440 206 462 170 M150 26 146 108 M236 48 224 122 M322 82 300 148 M408 128 378 182 M64 40 64 100"/><g>${[[60,280],[64,40],[150,26],[236,48],[322,82],[408,128],[462,170],[64,100],[146,108],[224,122],[300,148],[378,182],[440,206]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 5}"/>`).join("")}</g></svg>
 <div class="carte"><h2>Intelligence artificielle</h2><p>Un assistant qui répond à partir de vos documents, ou un agent qui prépare vos factures pendant que vous faites autre chose. Quelqu'un de chez vous garde la main sur ce qui part.</p>
 <ul class="cas"><li><h3>Les mêmes questions reviennent chaque jour par mail</h3><p>Un assistant qui prépare les réponses à partir de vos documents. Votre équipe relit et envoie.</p>${depuis("2 000")}</li></ul>
 <a class="bouton" href="/intelligence-artificielle/">Solutions d'IA</a></div>
@@ -78,7 +79,7 @@ ${questions([
 <nav class="route" aria-label="Étapes du vol"><i></i>${[["depart", "Départ"], ["applications", "Applications"], ["ia", "IA"], ["sites", "Sites"], ["methode", "Méthode"], ["questions", "Questions"], ["arrivee", "Arrivée"]].map(([id, n]) => `<a href="#${id}"><span>${n}</span></a>`).join("")}</nav>`,
     },
     {
-      url: "/sites-internet/", menu: "Sites", service: "Création de site internet",
+      url: "/sites-internet/", vue: "sites", menu: "Sites", service: "Création de site internet",
       titre: "Création de site internet à Toulouse | Tramontana",
       description: "Création de sites internet pour entreprises à Toulouse : site vitrine, site complet avec blog, boutique en ligne. Rapides et pensés pour Google.",
       h1: "Création de site internet à Toulouse",
@@ -100,7 +101,7 @@ ${p("Nous écrivons aussi les mentions légales et la page de confidentialité a
         ])}</div>`, "pale") + appel("Un site à créer ou à refaire ?"),
     },
     {
-      url: "/applications/", menu: "Applications", service: "Développement d'application métier",
+      url: "/applications/", vue: "applications", menu: "Applications", service: "Développement d'application métier",
       titre: "Application métier sur mesure à Toulouse | Tramontana",
       description: "Développement d'applications métier et de PWA sur mesure à Toulouse : stocks, devis, plannings, interventions. Sur téléphone et ordinateur.",
       h1: "Application métier sur mesure",
@@ -124,7 +125,7 @@ ${p("Une application plus large, avec plusieurs rôles et des connexions à vos 
         ])}</div>`, "pale") + appel("Décrivez-nous le tableur que vous ne supportez plus"),
     },
     {
-      url: "/intelligence-artificielle/", menu: "IA", service: "Intégration d'intelligence artificielle",
+      url: "/intelligence-artificielle/", vue: "ia", menu: "IA", service: "Intégration d'intelligence artificielle",
       titre: "Intelligence artificielle pour entreprises à Toulouse | Tramontana",
       description: "Assistant sur vos documents, agent IA, modèle open source installé chez vous : des solutions d'intelligence artificielle sur mesure, à Toulouse.",
       h1: "L'intelligence artificielle dans votre entreprise",
@@ -145,7 +146,7 @@ ${p("Pour choisir, nous commençons par un premier diagnostic, offert. Vous nous
         ])}</div>`, "pale") + appel("Quelle tâche aimeriez-vous ne plus faire ?"),
     },
     prix && {
-      url: "/tarifs/", menu: "Tarifs",
+      url: "/tarifs/", vue: "tarifs", menu: "Tarifs",
       titre: "Tarifs : site internet, application, IA | Tramontana",
       description: "Les prix de Tramontana : site dès 500 € HT, application métier dès 3 750 € HT, assistant IA dès 2 000 € HT. Un tarif unique de 250 € HT par jour.",
       h1: "Nos tarifs",
@@ -163,7 +164,7 @@ ${[["Sites internet", [["Site d'une page", "2", "dès 500 €"], ["Site vitrine"
 <h3>Budget serré</h3>${p("Nous retirons des fonctions pour entrer dans votre budget. Elles pourront être ajoutées plus tard.")}`), "pale") + appel("Un prix précis demande une courte conversation", "Demander un devis"),
     },
     {
-      url: "/agence/", menu: "L'agence",
+      url: "/agence/", vue: "agence", menu: "L'agence",
       titre: "L'agence : trois frères à Toulouse | Tramontana",
       description: "Tramontana, ce sont trois frères à Toulouse : Ibrahim développe, Youssef dessine, Amine suit les clients. Découvrez comment nous travaillons.",
       h1: "Trois frères et un vent du nord",
@@ -193,7 +194,7 @@ ${[["Installation", "Depuis le navigateur, par un lien ou un QR code", "Depuis l
 ${p(`On peut aussi commencer par une PWA et passer aux stores plus tard, en réutilisant une bonne partie du travail. C'est souvent ce que nous conseillons pour une <a href="/applications/">application métier</a>.`)}`)) + appel("Vous hésitez encore ? Décrivez-nous l'usage"),
     },
     {
-      url: "/contact/", menu: "Contact",
+      url: "/contact/", vue: "contact", menu: "Contact",
       titre: "Contact : parlez-nous de votre projet | Tramontana",
       description: "Contactez Tramontana, agence web à Toulouse, pour un site internet, une application métier ou une solution d'IA. Quelques lignes suffisent.",
       h1: "Parlez-nous de votre projet",
