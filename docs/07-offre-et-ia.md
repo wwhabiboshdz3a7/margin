@@ -1,6 +1,6 @@
 # Notre offre : ce qu'on vend concrètement
 
-Mis à jour le 21 décembre 2026. Ce document prime sur les rapports précédents pour l'offre et les canaux.
+Mis à jour le 24 décembre 2026. Ce document prime sur les rapports précédents pour l'offre et les canaux.
 
 ## Ce qu'on vend
 
@@ -10,7 +10,7 @@ Mis à jour le 21 décembre 2026. Ce document prime sur les rapports précédent
 - **Solutions IA** : voir ci-dessous.
 - **Maintenance au mois** : le revenu récurrent visé après chaque livraison.
 
-Prix : 350 € HT par jour, avec des prix « à partir de » par produit. La grille complète est un document privé : la demander à Azzedine.
+Prix : 250 € HT par jour, avec des prix « à partir de » par produit. Le premier diagnostic est offert. La grille complète est un document privé : la demander à Azzedine.
 
 ## Solutions IA : trois façons de faire
 

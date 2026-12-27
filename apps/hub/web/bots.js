@@ -162,11 +162,12 @@ window.Bots = (() => {
         lo += o.days[0]; hi += o.days[1];
         lines.push([o.label, o.days[0], o.days[1]]);
       }
-      const f = d.urgent ? rules.urgentFactor : 1;
+      const urgent = d.urgent && lo > (rules.urgentMinDays || 0);
+      const f = urgent ? rules.urgentFactor : 1;
       const total = [lo * rules.tjm * f, hi * rules.tjm * f];
       const rows = lines.map(([l, a, b]) => `<tr><td>${esc(l)}</td><td>${a.toFixed(1)}–${b.toFixed(1)} j</td><td>${eur(a * rules.tjm * f)} – ${eur(b * rules.tjm * f)}</td></tr>`).join("");
       const html = `<table class="quote"><thead><tr><th>Poste</th><th>Jours</th><th>Montant HT</th></tr></thead><tbody>${rows}</tbody>
-        <tfoot><tr><td>Total${d.urgent ? " (urgence +" + Math.round((rules.urgentFactor - 1) * 100) + " %)" : ""}</td><td>${lo.toFixed(1)}–${hi.toFixed(1)} j</td><td>${eur(total[0])} – ${eur(total[1])}</td></tr></tfoot></table>
+        <tfoot><tr><td>Total${urgent ? " (urgence +" + Math.round((rules.urgentFactor - 1) * 100) + " %)" : ""}</td><td>${lo.toFixed(1)}–${hi.toFixed(1)} j</td><td>${eur(total[0])} – ${eur(total[1])}</td></tr></tfoot></table>
         <p class="muted">TJM ${rules.tjm} € HT · acompte ${Math.round(rules.deposit * 100)} % : ${eur(total[0] * rules.deposit)} à ${eur(total[1] * rules.deposit)}</p>`;
       const copy = `Devis estimatif — ${d.client}\n` + lines.map(([l, a, b]) => `- ${l} : ${eur(a * rules.tjm * f)} à ${eur(b * rules.tjm * f)}`).join("\n") + `\nTotal HT : ${eur(total[0])} à ${eur(total[1])}`;
       return { text: `Estimation pour ${d.client} :`, html, copy, chips: ["Faire un devis", "Relances"], saveQuote: { client: d.client, low: total[0], high: total[1] } };
@@ -175,7 +176,7 @@ window.Bots = (() => {
     grid() {
       const r = R();
       const rows = Object.values(r.projectTypes).map((p) => `<tr><td>${p.label}</td><td>${eur(p.days[0] * r.tjm)} – ${eur(p.days[1] * r.tjm)}</td></tr>`).join("")
-        + (r.fixedPrices || []).map((p) => `<tr><td>${p.label}</td><td>${p.monthly ? p.monthly + " € / mois" : (p.from ? "dès " : "") + eur(p.days * r.tjm)}</td></tr>`).join("");
+        + (r.fixedPrices || []).map((p) => `<tr><td>${p.label}</td><td>${p.text ? p.text : p.monthly ? p.monthly + " € / mois" : (p.from ? "dès " : "") + eur(p.days * r.tjm)}</td></tr>`).join("");
       return { text: `Grille de base (TJM ${r.tjm} € HT, 5 écrans, sans options) :`, html: `<table class="quote"><tbody>${rows}</tbody></table>`, chips: ["Faire un devis"] };
     },
   };
